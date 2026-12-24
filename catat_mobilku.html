@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Catat Mobilku — Aplikasi pencatat pengeluaran, BBM, servis, pengingat perawatan, dan kontak darurat mobil offline.">
+  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor">
+  <title>Catat Mobilku</title>
+  <style>
+    :root {
+      --bg: #F3F6F8;
+      --surface: #FFFFFF;
+      --surface-alt: #EDF2F5;
+      --surface-elevated: #FFFFFF;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --primary: #0F766E;
+      --primary-hover: #0D9488;
+      --primary-soft: #CCFBF1;
+      --primary-text: #0F766E;
+      --accent-ink: #FFFFFF;
+      --success: #15803D;
+      --success-soft: #DCFCE7;
+      --warning: #B45309;
+      --warning-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --info: #0369A1;
+      --info-soft: #E0F2FE;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --nav-height: 68px;
+    }
+
+    html[data-theme="dark"],
+    html.dark {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-alt: #0B1220;
+      --surface-elevated: #243247;
+      --text: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border: #334155;
+      --primary: #14B8A6;
+      --primary-hover: #2DD4BF;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --primary-text: #2DD4BF;
+      --accent-ink: #042F2E;
+      --success: #4ADE80;
+      --success-soft: rgba(34, 197, 94, 0.16);
+      --warning: #FBBF24;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #F87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --info: #38BDF8;
+      --info-soft: rgba(56, 189, 248, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* App shell */
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
+      background: var(--bg);
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0F766E, #14B8A6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-mark svg {
+      width: 22px;
+      height: 22px;
+      color: #FFFFFF;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 1px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Main content */
+    main {
+      padding: 16px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .vehicle-hero {
+      background: linear-gradient(135deg, #0F766E 0%, #0E5A54 100%);
+      color: #FFFFFF;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    html[data-theme="dark"] .vehicle-hero,
+    html.dark .vehicle-hero {
+      background: linear-gradient(135deg, #115E59 0%, #0D3B3E 100%);
+    }
+
+    .vehicle-hero::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      top: -70px;
+      right: -50px;
+      pointer-events: none;
+    }
+
+    .vehicle-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .plate-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .vehicle-name {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .vehicle-meta {
+      font-size: 13px;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .vehicle-select {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      max-width: 140px;
+      outline: none;
+    }
+
+    .vehicle-select option {
+      color: #0F172A;
+      background: #FFFFFF;
+    }
+
+    .hero-odo-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.82;
+    }
+
+    .hero-odo {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .hero-btn {
+      padding: 9px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .hero-btn:active {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Section headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 10px;
+    }
+
+    .section-head:first-child {
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .link-btn {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-text);
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    /* Stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Quick actions */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 6px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.96);
+    }
+
+    .quick-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .quick-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+      min-height: 44px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--accent-ink);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 7px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-row > .btn {
+      flex: 1 1 auto;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-neutral { background: var(--surface-alt); color: var(--text-secondary); }
+
+    /* Lists */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tx-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+      background: var(--surface-alt);
+    }
+
+    .tx-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tx-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tx-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .tx-amount {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .tx-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+    }
+
+    .tx-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+
+    .tx-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tx-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .tx-actions {
+      display: flex;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-input, .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus, .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chip-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: var(--accent-ink);
+      border-color: var(--primary);
+    }
+
+    /* Charts */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .month-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      height: 150px;
+      padding-top: 18px;
+    }
+
+    .month-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .month-val {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .month-bar {
+      width: 100%;
+      max-width: 34px;
+      border-radius: 8px 8px 4px 4px;
+      background: var(--primary);
+      min-height: 4px;
+      transition: height 0.3s ease;
+    }
+
+    .month-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Reminder cards */
+    .reminder-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .reminder-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .reminder-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .reminder-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .reminder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 11px;
+    }
+
+    /* Settings rows */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .setting-row:first-child {
+      padding-top: 0;
+    }
+
+    .setting-title {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      bottom: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transition: transform 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+    }
+
+    /* Contact card */
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .contact-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .contact-item:first-child {
+      padding-top: 0;
+    }
+
+    .contact-links {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .call-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+
+    .wa-link {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .empty-state strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 540px;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 50;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 2px;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-text);
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: max(16px, calc(50% - 254px));
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--primary);
+      color: var(--accent-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      z-index: 45;
+      transition: transform 0.12s ease;
+    }
+
+    .fab:active {
+      transform: scale(0.94);
+    }
+
+    .fab svg {
+      width: 26px;
+      height: 26px;
+    }
+
+    /* Modals (compatible with MainActivity.kt back button handler) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: var(--shadow-md);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(28px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .photo-preview-wrap {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .photo-preview {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* Lightbox (compatible with MainActivity.kt back button handler) */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.94);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #lightbox img {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    #lightbox .lb-close {
+      position: absolute;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      right: 16px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 20px);
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 250;
+      max-width: calc(100% - 32px);
+      text-align: center;
+    }
+
+    html[data-theme="dark"] #toast,
+    html.dark #toast {
+      background: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Print / PDF styles */
+    .print-only {
+      display: none;
+    }
+
+    @media print {
+      body, .app-shell {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .app-header, .bottom-nav, .fab, .no-print, .modal-backdrop, #lightbox, #toast {
+        display: none !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-laporan {
+        display: block !important;
+      }
+      .print-only {
+        display: block !important;
+        margin-bottom: 16px;
+        border-bottom: 2px solid #0F172A;
+        padding-bottom: 10px;
+      }
+      .card, .stat-card {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        margin-top: 10px;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #CBD5E1;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .print-table th {
+        background: #F1F5F9;
+      }
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17h14M6 17l-1-5 2.5-5h9L19 12l-1 5"></path>
+            <circle cx="8" cy="17" r="2"></circle>
+            <circle cx="16" cy="17" r="2"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Catat Mobilku</h1>
+          <p class="brand-sub" id="headerSubtitle">Ringkasan kendaraan & biaya</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Ganti mode gelap atau terang" title="Mode Gelap/Terang">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB: BERANDA -->
+      <section class="tab-panel active" id="tab-beranda">
+        <div class="card vehicle-hero" id="vehicleHero">
+          <div class="vehicle-hero-top">
+            <div>
+              <span class="plate-badge" id="heroPlate">-</span>
+              <h2 class="vehicle-name" id="heroName">Belum ada mobil</h2>
+              <div class="vehicle-meta" id="heroMeta">Tambahkan kendaraan di tab Pengaturan</div>
+            </div>
+            <select class="vehicle-select" id="vehicleSwitcher" aria-label="Pilih kendaraan"></select>
+          </div>
+          <div class="hero-odo-row">
+            <div>
+              <div class="hero-label">Odometer Terakhir</div>
+              <div class="hero-odo tabular" id="heroOdometer">0 km</div>
+            </div>
+            <button class="hero-btn" type="button" id="quickOdoBtn">Update KM</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Pengeluaran Bulan Ini</div>
+            <div class="stat-value tabular" id="statMonthTotal">Rp0</div>
+            <div class="stat-sub" id="statMonthCount">0 catatan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Tercatat</div>
+            <div class="stat-value tabular" id="statAllTotal">Rp0</div>
+            <div class="stat-sub" id="statAllCount">0 catatan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Konsumsi BBM</div>
+            <div class="stat-value tabular" id="statKmPerL">-</div>
+            <div class="stat-sub">Rata-rata estimasi</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Biaya per KM</div>
+            <div class="stat-value tabular" id="statCostPerKm">-</div>
+            <div class="stat-sub">Dari jarak tercatat</div>
+          </div>
+        </div>
+
+        <div class="quick-grid">
+          <button class="quick-btn" type="button" onclick="openExpenseModal('BBM')">
+            <span class="quick-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v18"></path><path d="M3 10h10"></path><path d="M14 7h2a2 2 0 0 1 2 2v6a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9l-3-3"></path></svg>
+            </span>
+            Catat BBM
+          </button>
+          <button class="quick-btn" type="button" onclick="openExpenseModal('Servis')">
+            <span class="quick-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            </span>
+            Servis
+          </button>
+          <button class="quick-btn" type="button" onclick="openReminderModal()">
+            <span class="quick-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </span>
+            Pengingat
+          </button>
+          <button class="quick-btn" type="button" onclick="switchTab('laporan')">
+            <span class="quick-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </span>
+            Laporan
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h3 class="section-title">Pengingat Terdekat</h3>
+          <button class="link-btn" type="button" onclick="switchTab('pengingat')">Lihat semua</button>
+        </div>
+        <div class="list" id="homeRemindersList"></div>
+
+        <div class="section-head">
+          <h3 class="section-title">Catatan Terbaru</h3>
+          <button class="link-btn" type="button" onclick="switchTab('catatan')">Lihat semua</button>
+        </div>
+        <div class="list" id="homeRecentList"></div>
+      </section>
+
+      <!-- TAB: CATATAN -->
+      <section class="tab-panel" id="tab-catatan">
+        <div class="filter-bar">
+          <input type="search" class="search-input" id="searchExpense" placeholder="Cari catatan, bengkel, SPBU, atau nominal...">
+          <div class="chip-row" id="categoryFilterChips"></div>
+        </div>
+        <div class="section-head" style="margin-top:0;">
+          <h3 class="section-title" id="expenseSummaryLabel">Daftar Catatan</h3>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openExpenseModal()">+ Tambah</button>
+        </div>
+        <div class="list" id="expensesList"></div>
+      </section>
+
+      <!-- TAB: PENGINGAT -->
+      <section class="tab-panel" id="tab-pengingat">
+        <div class="section-head" style="margin-top:0;">
+          <h3 class="section-title">Pengingat Perawatan & Pajak</h3>
+          <button class="btn btn-primary btn-sm" type="button" onclick="openReminderModal()">+ Tambah</button>
+        </div>
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="exportAllRemindersIcs()">Ekspor Semua (.ics)</button>
+        </div>
+        <div class="list" id="remindersList"></div>
+      </section>
+
+      <!-- TAB: LAPORAN -->
+      <section class="tab-panel" id="tab-laporan">
+        <div class="print-only">
+          <h2 style="margin:0 0 4px;">Laporan Catat Mobilku</h2>
+          <div id="printReportMeta" style="font-size:13px;color:#334155;"></div>
+        </div>
+
+        <div class="card no-print">
+          <div class="form-row" style="align-items:end;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="reportPeriod">Periode Laporan</label>
+              <select class="field-select" id="reportPeriod">
+                <option value="all">Semua Waktu</option>
+                <option value="this_month">Bulan Ini</option>
+                <option value="last_3">3 Bulan Terakhir</option>
+                <option value="this_year">Tahun Ini</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <button class="btn btn-primary btn-block" type="button" onclick="printReportPdf()">Cetak / PDF</button>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:10px;">
+            <button class="btn btn-secondary btn-sm" type="button" onclick="exportExpensesCsv()">Ekspor CSV</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="exportBackupJson()">Backup JSON</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('restoreJsonInput').click()">Restore JSON</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total Biaya Periode</div>
+            <div class="stat-value tabular" id="repTotal">Rp0</div>
+            <div class="stat-sub" id="repCount">0 transaksi</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Rata-rata per Bulan</div>
+            <div class="stat-value tabular" id="repAvgMonth">Rp0</div>
+            <div class="stat-sub" id="repMonthSpan">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total BBM</div>
+            <div class="stat-value tabular" id="repLiters">0 L</div>
+            <div class="stat-sub" id="repFuelCost">Rp0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Konsumsi Rata-rata</div>
+            <div class="stat-value tabular" id="repKmPerL">-</div>
+            <div class="stat-sub" id="repCostPerKm">-</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="margin-bottom:12px;">Distribusi per Kategori</h3>
+          <div class="bar-list" id="categoryChart"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="margin-bottom:6px;">Tren 6 Bulan Terakhir</h3>
+          <div class="month-chart" id="monthlyChart"></div>
+        </div>
+
+        <div class="card print-only">
+          <h3 class="section-title" style="margin-bottom:6px;">Rincian Transaksi</h3>
+          <table class="print-table" id="printTxTable">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Keterangan</th>
+                <th>Odometer</th>
+                <th style="text-align:right;">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="printTxBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: PENGATURAN -->
+      <section class="tab-panel" id="tab-pengaturan">
+        <div class="card">
+          <div class="section-head" style="margin-top:0;">
+            <h3 class="section-title">Garasi Kendaraan</h3>
+            <button class="btn btn-primary btn-sm" type="button" onclick="openVehicleModal()">+ Mobil</button>
+          </div>
+          <div id="vehiclesList"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="margin-bottom:10px;">Tampilan & Data</h3>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Mode Gelap</div>
+              <div class="setting-desc">Sinkron dengan status bar Android</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="darkModeSwitch">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Backup & Restore</div>
+              <div class="setting-desc">Simpan atau pulihkan seluruh data dalam file JSON</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm" type="button" onclick="exportBackupJson()">Backup</button>
+              <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('restoreJsonInput').click()">Restore</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Hapus Semua Data</div>
+              <div class="setting-desc">Reset aplikasi ke kondisi awal</div>
+            </div>
+            <button class="btn btn-danger btn-sm" type="button" onclick="resetAllData()">Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-top:0;">
+            <h3 class="section-title">Kontak Darurat & Bengkel</h3>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="openContactModal()">+ Kontak</button>
+          </div>
+          <div id="contactsList"></div>
+        </div>
+
+        <div class="card" style="text-align:center;">
+          <div style="font-weight:700;">Catat Mobilku v2.0.0</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal di perangkat Anda</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button class="fab" id="fabBtn" type="button" aria-label="Tambah catatan baru" onclick="openExpenseModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav" aria-label="Navigasi utama">
+      <button class="nav-btn active" type="button" data-tab="beranda" onclick="switchTab('beranda')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        Beranda
+      </button>
+      <button class="nav-btn" type="button" data-tab="catatan" onclick="switchTab('catatan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+        Catatan
+      </button>
+      <button class="nav-btn" type="button" data-tab="pengingat" onclick="switchTab('pengingat')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        Pengingat
+      </button>
+      <button class="nav-btn" type="button" data-tab="laporan" onclick="switchTab('laporan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+        Laporan
+      </button>
+      <button class="nav-btn" type="button" data-tab="pengaturan" onclick="switchTab('pengaturan')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        Setelan
+      </button>
+    </nav>
+  </div>
+
+  <!-- Hidden file input for JSON restore -->
+  <input type="file" id="restoreJsonInput" class="hidden" accept=".json,application/json">
+
+  <!-- MODAL: Expense -->
+  <div class="modal-backdrop hidden" id="expenseModal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="expenseModalTitle">Tambah Catatan</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('expenseModal')" aria-label="Tutup">✕</button>
+      </div>
+      <form id="expenseForm">
+        <input type="hidden" id="expId">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="expDate">Tanggal</label>
+            <input class="field-input" type="date" id="expDate" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="expCategory">Kategori</label>
+            <select class="field-select" id="expCategory" required>
+              <option value="BBM">BBM</option>
+              <option value="Servis">Servis</option>
+              <option value="Ganti Oli">Ganti Oli</option>
+              <option value="Pajak/STNK">Pajak/STNK</option>
+              <option value="Parkir & Tol">Parkir & Tol</option>
+              <option value="Asuransi">Asuransi</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="expTitle">Judul / Lokasi (SPBU / Bengkel)</label>
+          <input class="field-input" type="text" id="expTitle" placeholder="Contoh: Isi Pertamax Shell" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="expAmount">Nominal (Rp)</label>
+            <input class="field-input tabular" type="number" id="expAmount" min="0" step="100" placeholder="250000" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="expOdo">Odometer (km)</label>
+            <input class="field-input tabular" type="number" id="expOdo" min="0" step="1" placeholder="42850">
+          </div>
+        </div>
+        <div class="form-group" id="fuelLitersGroup">
+          <label class="form-label" for="expLiters">Jumlah Liter BBM (opsional)</label>
+          <input class="field-input tabular" type="number" id="expLiters" min="0" step="0.01" placeholder="Contoh: 20.5">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="expNote">Catatan Tambahan</label>
+          <textarea class="field-textarea" id="expNote" rows="2" placeholder="Detail pekerjaan, jenis oli, atau keterangan lain"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="expPhotoInput">Foto Nota / Struk (kamera atau galeri)</label>
+          <input class="field-input" type="file" id="expPhotoInput" accept="image/*">
+          <div class="photo-preview-wrap hidden" id="expPhotoPreviewWrap">
+            <img class="photo-preview" id="expPhotoPreview" alt="Pratinjau foto nota">
+            <button class="btn btn-danger btn-sm" type="button" onclick="clearExpensePhoto()">Hapus Foto</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('expenseModal')">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Catatan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Reminder -->
+  <div class="modal-backdrop hidden" id="reminderModal" role="dialog" aria-modal="true" aria-labelledby="reminderModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="reminderModalTitle">Tambah Pengingat</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('reminderModal')" aria-label="Tutup">✕</button>
+      </div>
+      <form id="reminderForm">
+        <input type="hidden" id="remId">
+        <div class="form-group">
+          <label class="form-label" for="remTitle">Judul Pengingat</label>
+          <input class="field-input" type="text" id="remTitle" placeholder="Contoh: Ganti Oli Mesin" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="remCategory">Jenis</label>
+            <select class="field-select" id="remCategory">
+              <option value="Ganti Oli">Ganti Oli</option>
+              <option value="Servis">Servis Rutin</option>
+              <option value="Pajak/STNK">Pajak / STNK</option>
+              <option value="Asuransi">Asuransi</option>
+              <option value="Ban/Aki">Ban / Aki</option>
+              <option value="Uji Emisi">Uji Emisi</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="remDueDate">Tanggal Jatuh Tempo</label>
+            <input class="field-input" type="date" id="remDueDate">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="remDueOdo">Target Odometer (km, opsional)</label>
+          <input class="field-input tabular" type="number" id="remDueOdo" min="0" step="100" placeholder="Contoh: 45000">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="remNote">Catatan</label>
+          <textarea class="field-textarea" id="remNote" rows="2" placeholder="Spesifikasi oli, lokasi bengkel, atau berkas"></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('reminderModal')">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Pengingat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Vehicle -->
+  <div class="modal-backdrop hidden" id="vehicleModal" role="dialog" aria-modal="true" aria-labelledby="vehicleModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="vehicleModalTitle">Tambah Mobil</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('vehicleModal')" aria-label="Tutup">✕</button>
+      </div>
+      <form id="vehicleForm">
+        <input type="hidden" id="vehId">
+        <div class="form-group">
+          <label class="form-label" for="vehName">Nama / Merk & Model</label>
+          <input class="field-input" type="text" id="vehName" placeholder="Contoh: Toyota Avanza 1.5 G" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="vehPlate">Plat Nomor</label>
+            <input class="field-input" type="text" id="vehPlate" placeholder="B 1234 CM" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vehYear">Tahun</label>
+            <input class="field-input tabular" type="number" id="vehYear" min="1970" max="2035" placeholder="2022">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="vehOdo">Odometer Saat Ini (km)</label>
+            <input class="field-input tabular" type="number" id="vehOdo" min="0" step="1" placeholder="42850">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vehFuel">Bahan Bakar</label>
+            <select class="field-select" id="vehFuel">
+              <option value="Bensin">Bensin</option>
+              <option value="Solar">Solar / Diesel</option>
+              <option value="Hybrid">Hybrid</option>
+              <option value="Listrik">Listrik (EV)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('vehicleModal')">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Mobil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Quick Odometer -->
+  <div class="modal-backdrop hidden" id="odoModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Perbarui Odometer</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('odoModal')" aria-label="Tutup">✕</button>
+      </div>
+      <form id="odoForm">
+        <div class="form-group">
+          <label class="form-label" for="quickOdoInput">Angka Odometer Terbaru (km)</label>
+          <input class="field-input tabular" type="number" id="quickOdoInput" min="0" step="1" required>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('odoModal')">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan KM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Emergency Contact -->
+  <div class="modal-backdrop hidden" id="contactModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Tambah Kontak Darurat / Bengkel</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('contactModal')" aria-label="Tutup">✕</button>
+      </div>
+      <form id="contactForm">
+        <div class="form-group">
+          <label class="form-label" for="conName">Nama Kontak</label>
+          <input class="field-input" type="text" id="conName" placeholder="Contoh: Bengkel Langganan / Derek 24 Jam" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="conPhone">Nomor Telepon</label>
+          <input class="field-input" type="tel" id="conPhone" placeholder="Contoh: 081234567890" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="conRole">Keterangan</label>
+          <input class="field-input" type="text" id="conRole" placeholder="Contoh: Servis umum / Asuransi">
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('contactModal')">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Kontak</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox (used by MainActivity.kt back button handler) -->
+  <div id="lightbox" class="hidden" onclick="if(event.target===this) closeLightbox()">
+    <button class="lb-close" type="button" onclick="closeLightbox()">Tutup ✕</button>
+    <img id="lightboxImg" src="" alt="Foto nota ukuran penuh">
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      var STORAGE_KEY = 'catat_mobilku_v2';
+      var CATEGORIES = ['Semua', 'BBM', 'Servis', 'Ganti Oli', 'Pajak/STNK', 'Parkir & Tol', 'Asuransi', 'Lainnya'];
+      var CAT_ICONS = {
+        'BBM': '⛽',
+        'Servis': '🔧',
+        'Ganti Oli': '🛢️',
+        'Pajak/STNK': '📄',
+        'Parkir & Tol': '🛣️',
+        'Asuransi': '🛡️',
+        'Lainnya': '🧾'
+      };
+
+      // Exposed globals for Android MainActivity.kt back-button handler
+      window.currentTab = 'beranda';
+      var activeCategoryFilter = 'Semua';
+      var pendingPhotoData = null;
+      var toastTimer = null;
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function todayIso() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function addDaysIso(days) {
+        var d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatRp(num) {
+        var n = Math.round(Number(num) || 0);
+        return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatNum(num) {
+        var n = Math.round(Number(num) || 0);
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatDateId(iso) {
+        if (!iso) return '-';
+        var parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        var mIdx = parseInt(parts[1], 10) - 1;
+        return parseInt(parts[2], 10) + ' ' + (months[mIdx] || parts[1]) + ' ' + parts[0];
+      }
+
+      function daysUntil(iso) {
+        if (!iso) return null;
+        var now = new Date();
+        now.setHours(0, 0, 0, 0);
+        var target = new Date(iso + 'T00:00:00');
+        if (isNaN(target.getTime())) return null;
+        return Math.round((target.getTime() - now.getTime()) / 86400000);
+      }
+
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() {
+          el.classList.add('hidden');
+        }, 2800);
+      }
+
+      function defaultState() {
+        var vId = 'veh_demo_1';
+        var curYear = new Date().getFullYear();
+        return {
+          theme: 'light',
+          activeVehicleId: vId,
+          vehicles: [
+            {
+              id: vId,
+              name: 'Toyota Avanza 1.5 G',
+              plate: 'B 1234 CM',
+              year: 2022,
+              odometer: 42850,
+              fuel: 'Bensin'
+            }
+          ],
+          expenses: [
+            {
+              id: 'exp_demo_1',
+              vehicleId: vId,
+              date: addDaysIso(-2),
+              category: 'BBM',
+              title: 'Isi Pertamax SPBU',
+              amount: 325000,
+              odometer: 42850,
+              liters: 25.0,
+              note: 'Isi penuh perjalanan kerja',
+              photo: null
+            },
+            {
+              id: 'exp_demo_2',
+              vehicleId: vId,
+              date: addDaysIso(-9),
+              category: 'Parkir & Tol',
+              title: 'Top Up E-Toll & Parkir',
+              amount: 150000,
+              odometer: 42610,
+              liters: null,
+              note: 'Saldo kartu tol dalam kota',
+              photo: null
+            },
+            {
+              id: 'exp_demo_3',
+              vehicleId: vId,
+              date: addDaysIso(-18),
+              category: 'BBM',
+              title: 'Isi Pertamax SPBU',
+              amount: 312000,
+              odometer: 42530,
+              liters: 24.0,
+              note: '',
+              photo: null
+            },
+            {
+              id: 'exp_demo_4',
+              vehicleId: vId,
+              date: addDaysIso(-38),
+              category: 'Ganti Oli',
+              title: 'Ganti Oli & Filter Oli',
+              amount: 580000,
+              odometer: 40000,
+              liters: null,
+              note: 'Oli 0W-20 full synthetic',
+              photo: null
+            },
+            {
+              id: 'exp_demo_5',
+              vehicleId: vId,
+              date: addDaysIso(-45),
+              category: 'Servis',
+              title: 'Servis Berkala 40.000 km',
+              amount: 1450000,
+              odometer: 40000,
+              liters: null,
+              note: 'Cek rem, tune-up, spooring & balancing',
+              photo: null
+            }
+          ],
+          reminders: [
+            {
+              id: 'rem_demo_1',
+              vehicleId: vId,
+              title: 'Ganti Oli Mesin Berikutnya',
+              category: 'Ganti Oli',
+              dueDate: addDaysIso(25),
+              dueOdo: 45000,
+              note: 'Gunakan oli 0W-20 & cek filter udara',
+              done: false
+            },
+            {
+              id: 'rem_demo_2',
+              vehicleId: vId,
+              title: 'Perpanjangan Pajak STNK Tahunan',
+              category: 'Pajak/STNK',
+              dueDate: addDaysIso(12),
+              dueOdo: null,
+              note: 'Siapkan STNK asli, KTP & BPKB',
+              done: false
+            },
+            {
+              id: 'rem_demo_3',
+              vehicleId: vId,
+              title: 'Servis Berkala 50.000 km',
+              category: 'Servis',
+              dueDate: curYear + '-12-31',
+              dueOdo: 50000,
+              note: 'Booking bengkel resmi 3 hari sebelumnya',
+              done: false
+            }
+          ],
+          contacts: [
+            { id: 'con_1', name: 'Polisi', phone: '110', role: 'Layanan Darurat Nasional', preset: true },
+            { id: 'con_2', name: 'Ambulans / IGD', phone: '118', role: 'Darurat Medis', preset: true },
+            { id: 'con_3', name: 'Pemadam Kebakaran', phone: '113', role: 'Darurat Kebakaran', preset: true },
+            { id: 'con_4', name: 'Jasa Marga (Tol)', phone: '14080', role: 'Derek & Info Jalan Tol 24 Jam', preset: true }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return defaultState();
+          if (!Array.isArray(parsed.vehicles)) parsed.vehicles = [];
+          if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
+          if (!Array.isArray(parsed.reminders)) parsed.reminders = [];
+          if (!Array.isArray(parsed.contacts)) parsed.contacts = defaultState().contacts;
+          return parsed;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      var state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (e) {
+          showToast('Penyimpanan penuh! Hapus beberapa foto nota lama.');
+          return false;
+        }
+      }
+
+      function getActiveVehicle() {
+        if (!state.vehicles.length) return null;
+        var found = state.vehicles.find(function(v) { return v.id === state.activeVehicleId; });
+        if (!found) {
+          found = state.vehicles[0];
+          state.activeVehicleId = found.id;
+        }
+        return found;
+      }
+
+      function getVehicleExpenses(vehicleId) {
+        return state.expenses
+          .filter(function(e) { return e.vehicleId === vehicleId; })
+          .sort(function(a, b) {
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return (b.odometer || 0) - (a.odometer || 0);
+          });
+      }
+
+      function getVehicleReminders(vehicleId) {
+        return state.reminders
+          .filter(function(r) { return r.vehicleId === vehicleId; })
+          .sort(function(a, b) {
+            if (a.done !== b.done) return a.done ? 1 : -1;
+            return (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31');
+          });
+      }
+
+      function computeFuelStats(expenses) {
+        var fuelRows = expenses
+          .filter(function(e) { return e.category === 'BBM' && Number(e.liters) > 0 && Number(e.odometer) > 0; })
+          .sort(function(a, b) { return Number(a.odometer) - Number(b.odometer); });
+        var kmPerL = null;
+        if (fuelRows.length >= 2) {
+          var dist = Number(fuelRows[fuelRows.length - 1].odometer) - Number(fuelRows[0].odometer);
+          var usedLiters = 0;
+          for (var i = 1; i < fuelRows.length; i++) {
+            usedLiters += Number(fuelRows[i].liters);
+          }
+          if (dist > 0 && usedLiters > 0) {
+            kmPerL = dist / usedLiters;
+          }
+        }
+        var odoRows = expenses
+          .filter(function(e) { return Number(e.odometer) > 0; })
+          .sort(function(a, b) { return Number(a.odometer) - Number(b.odometer); });
+        var costPerKm = null;
+        if (odoRows.length >= 2) {
+          var totalDist = Number(odoRows[odoRows.length - 1].odometer) - Number(odoRows[0].odometer);
+          var sumCost = expenses.reduce(function(acc, e) { return acc + (Number(e.amount) || 0); }, 0);
+          if (totalDist > 0 && sumCost > 0) {
+            costPerKm = sumCost / totalDist;
+          }
+        }
+        return { kmPerL: kmPerL, costPerKm: costPerKm };
+      }
+
+      // Theme handling (syncs with MainActivity.kt MutationObserver)
+      function applyTheme(theme) {
+        var isDark = theme === 'dark';
+        state.theme = isDark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.documentElement.classList.toggle('dark', isDark);
+        var meta = document.getElementById('metaThemeColor');
+        if (meta) meta.setAttribute('content', isDark ? '#0F172A' : '#FFFFFF');
+        var sw = document.getElementById('darkModeSwitch');
+        if (sw) sw.checked = isDark;
+        document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+        document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+      }
+
+      // Global navigation function (used by Android back button handler)
+      window.switchTab = function(tabName) {
+        window.currentTab = tabName;
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var i = 0; i < panels.length; i++) {
+          panels[i].classList.toggle('active', panels[i].id === 'tab-' + tabName);
+        }
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < navBtns.length; j++) {
+          navBtns[j].classList.toggle('active', navBtns[j].getAttribute('data-tab') === tabName);
+        }
+        var titles = {
+          beranda: 'Ringkasan kendaraan & biaya',
+          catatan: 'Riwayat BBM, servis & pengeluaran',
+          pengingat: 'Jadwal servis, oli & pajak STNK',
+          laporan: 'Statistik, cetak PDF & backup',
+          pengaturan: 'Garasi, tema & kontak darurat'
+        };
+        document.getElementById('headerSubtitle').textContent = titles[tabName] || '';
+        document.getElementById('fabBtn').classList.toggle('hidden', tabName === 'pengaturan' || tabName === 'laporan');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        renderAll();
+      };
+
+      // Global lightbox close (used by Android back button handler)
+      window.openLightbox = function(dataUrl) {
+        var lb = document.getElementById('lightbox');
+        var img = document.getElementById('lightboxImg');
+        img.src = dataUrl;
+        lb.classList.remove('hidden');
+      };
+
+      window.closeLightbox = function() {
+        var lb = document.getElementById('lightbox');
+        lb.classList.add('hidden');
+        document.getElementById('lightboxImg').src = '';
+      };
+
+      window.closeModal = function(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      };
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+
+      // Close modal on backdrop tap
+      var backdrops = document.querySelectorAll('.modal-backdrop');
+      for (var b = 0; b < backdrops.length; b++) {
+        backdrops[b].addEventListener('click', function(ev) {
+          if (ev.target === this) this.classList.add('hidden');
+        });
+      }
+
+      // Render helpers
+      function renderCategoryChips() {
+        var wrap = document.getElementById('categoryFilterChips');
+        wrap.innerHTML = CATEGORIES.map(function(cat) {
+          var cls = cat === activeCategoryFilter ? 'chip active' : 'chip';
+          return '<button type="button" class="' + cls + '" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
+        }).join('');
+        var chips = wrap.querySelectorAll('.chip');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].addEventListener('click', function() {
+            activeCategoryFilter = this.getAttribute('data-cat');
+            renderExpensesTab();
+          });
+        }
+      }
+
+      function expenseCardHtml(e, compact) {
+        var icon = CAT_ICONS[e.category] || '🧾';
+        var metaParts = [formatDateId(e.date), e.category];
+        if (e.odometer) metaParts.push(formatNum(e.odometer) + ' km');
+        if (e.liters) metaParts.push(Number(e.liters).toFixed(2).replace(/\.00$/, '') + ' L');
+        var footer = '';
+        if (!compact || e.photo) {
+          footer = '<div class="tx-footer">';
+          if (e.photo) {
+            footer += '<img class="tx-thumb" src="' + e.photo + '" alt="Foto nota" data-photo-id="' + esc(e.id) + '">';
+          }
+          if (!compact) {
+            footer += '<div class="tx-actions">' +
+              '<button type="button" class="btn btn-secondary btn-sm" onclick="editExpense(\'' + esc(e.id) + '\')">Edit</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" onclick="deleteExpense(\'' + esc(e.id) + '\')">Hapus</button>' +
+              '</div>';
+          }
+          footer += '</div>';
+        }
+        return '<div class="tx-item">' +
+          '<div class="tx-icon" aria-hidden="true">' + icon + '</div>' +
+          '<div class="tx-body">' +
+            '<div class="tx-top">' +
+              '<p class="tx-title">' + esc(e.title) + '</p>' +
+              '<span class="tx-amount tabular">' + formatRp(e.amount) + '</span>' +
+            '</div>' +
+            '<div class="tx-meta">' + metaParts.map(function(m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div>' +
+            (e.note ? '<div class="tx-note">' + esc(e.note) + '</div>' : '') +
+            footer +
+          '</div>' +
+        '</div>';
+      }
+
+      function bindPhotoClicks(container) {
+        var imgs = container.querySelectorAll('.tx-thumb[data-photo-id]');
+        for (var i = 0; i < imgs.length; i++) {
+          imgs[i].addEventListener('click', function() {
+            var id = this.getAttribute('data-photo-id');
+            var ex = state.expenses.find(function(x) { return x.id === id; });
+            if (ex && ex.photo) window.openLightbox(ex.photo);
+          });
+        }
+      }
+
+      function reminderBadge(r, currentOdo) {
+        if (r.done) return { cls: 'badge-neutral', text: 'Selesai' };
+        var dLeft = daysUntil(r.dueDate);
+        var kmLeft = (r.dueOdo && currentOdo != null) ? (Number(r.dueOdo) - Number(currentOdo)) : null;
+        if ((dLeft !== null && dLeft < 0) || (kmLeft !== null && kmLeft < 0)) {
+          return { cls: 'badge-danger', text: 'Terlambat' };
+        }
+        if ((dLeft !== null && dLeft <= 14) || (kmLeft !== null && kmLeft <= 1000)) {
+          return { cls: 'badge-warn', text: 'Segera' };
+        }
+        return { cls: 'badge-ok', text: 'Aman' };
+      }
+
+      function reminderCardHtml(r, currentOdo, compact) {
+        var badge = reminderBadge(r, currentOdo);
+        var meta = [];
+        if (r.dueDate) {
+          var dl = daysUntil(r.dueDate);
+          var dText = formatDateId(r.dueDate);
+          if (!r.done && dl !== null) {
+            dText += dl === 0 ? ' (Hari ini)' : (dl > 0 ? ' (' + dl + ' hari lagi)' : ' (Lewat ' + Math.abs(dl) + ' hari)');
+          }
+          meta.push('Tanggal: ' + dText);
+        }
+        if (r.dueOdo) {
+          var kmDiff = Number(r.dueOdo) - Number(currentOdo || 0);
+          var kText = formatNum(r.dueOdo) + ' km';
+          if (!r.done) {
+            kText += kmDiff >= 0 ? ' (Sisa ' + formatNum(kmDiff) + ' km)' : ' (Lewat ' + formatNum(Math.abs(kmDiff)) + ' km)';
+          }
+          meta.push('Target: ' + kText);
+        }
+        var actions = '';
+        if (!compact) {
+          actions = '<div class="reminder-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="toggleReminderDone(\'' + esc(r.id) + '\')">' + (r.done ? 'Aktifkan Lagi' : 'Tandai Selesai') + '</button>' +
+            (r.dueDate ? '<button type="button" class="btn btn-secondary btn-sm" onclick="exportSingleReminderIcs(\'' + esc(r.id) + '\')">Kalender (.ics)</button>' : '') +
+            '<button type="button" class="btn btn-secondary btn-sm" onclick="editReminder(\'' + esc(r.id) + '\')">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteReminder(\'' + esc(r.id) + '\')">Hapus</button>' +
+            '</div>';
+        }
+        return '<div class="reminder-item" style="' + (r.done ? 'opacity:0.72;' : '') + '">' +
+          '<div class="reminder-top">' +
+            '<div>' +
+              '<p class="reminder-title">' + esc(r.title) + '</p>' +
+              '<div class="reminder-meta">' + esc(r.category) + (meta.length ? ' · ' + esc(meta.join(' · ')) : '') + '</div>' +
+            '</div>' +
+            '<span class="badge ' + badge.cls + '">' + esc(badge.text) + '</span>' +
+          '</div>' +
+          (r.note ? '<div class="tx-note">' + esc(r.note) + '</div>' : '') +
+          actions +
+        '</div>';
+      }
+
+      function renderHomeTab() {
+        var v = getActiveVehicle();
+        var switcher = document.getElementById('vehicleSwitcher');
+        switcher.innerHTML = state.vehicles.map(function(car) {
+          return '<option value="' + esc(car.id) + '"' + (v && car.id === v.id ? ' selected' : '') + '>' + esc(car.plate) + '</option>';
+        }).join('');
+        switcher.classList.toggle('hidden', state.vehicles.length <= 1);
+
+        if (!v) {
+          document.getElementById('heroPlate').textContent = 'KOSONG';
+          document.getElementById('heroName').textContent = 'Belum Ada Mobil';
+          document.getElementById('heroMeta').textContent = 'Tambahkan mobil di tab Setelan';
+          document.getElementById('heroOdometer').textContent = '0 km';
+          document.getElementById('statMonthTotal').textContent = 'Rp0';
+          document.getElementById('statMonthCount').textContent = '0 catatan';
+          document.getElementById('statAllTotal').textContent = 'Rp0';
+          document.getElementById('statAllCount').textContent = '0 catatan';
+          document.getElementById('statKmPerL').textContent = '-';
+          document.getElementById('statCostPerKm').textContent = '-';
+          document.getElementById('homeRemindersList').innerHTML = '<div class="empty-state"><strong>Belum ada kendaraan</strong>Tambahkan kendaraan Anda terlebih dahulu.</div>';
+          document.getElementById('homeRecentList').innerHTML = '';
+          return;
+        }
+
+        document.getElementById('heroPlate').textContent = v.plate || '-';
+        document.getElementById('heroName').textContent = v.name;
+        document.getElementById('heroMeta').textContent = [v.year, v.fuel].filter(Boolean).join(' · ') || 'Mobil Pribadi';
+        document.getElementById('heroOdometer').textContent = formatNum(v.odometer || 0) + ' km';
+
+        var expenses = getVehicleExpenses(v.id);
+        var thisMonthPrefix = todayIso().slice(0, 7);
+        var monthExpenses = expenses.filter(function(e) { return (e.date || '').slice(0, 7) === thisMonthPrefix; });
+        var monthTotal = monthExpenses.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+        var allTotal = expenses.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+        var fuelStats = computeFuelStats(expenses);
+
+        document.getElementById('statMonthTotal').textContent = formatRp(monthTotal);
+        document.getElementById('statMonthCount').textContent = monthExpenses.length + ' catatan';
+        document.getElementById('statAllTotal').textContent = formatRp(allTotal);
+        document.getElementById('statAllCount').textContent = expenses.length + ' catatan';
+        document.getElementById('statKmPerL').textContent = fuelStats.kmPerL ? fuelStats.kmPerL.toFixed(1) + ' km/L' : '-';
+        document.getElementById('statCostPerKm').textContent = fuelStats.costPerKm ? formatRp(fuelStats.costPerKm) : '-';
+
+        var reminders = getVehicleReminders(v.id).filter(function(r) { return !r.done; }).slice(0, 2);
+        document.getElementById('homeRemindersList').innerHTML = reminders.length
+          ? reminders.map(function(r) { return reminderCardHtml(r, v.odometer, true); }).join('')
+          : '<div class="empty-state"><strong>Tidak ada pengingat aktif</strong>Tambahkan jadwal ganti oli atau pajak STNK.</div>';
+
+        var recent = expenses.slice(0, 3);
+        var recentContainer = document.getElementById('homeRecentList');
+        recentContainer.innerHTML = recent.length
+          ? recent.map(function(e) { return expenseCardHtml(e, true); }).join('')
+          : '<div class="empty-state"><strong>Belum ada catatan</strong>Tekan tombol + untuk mencatat BBM atau servis.</div>';
+        bindPhotoClicks(recentContainer);
+      }
+
+      function renderExpensesTab() {
+        renderCategoryChips();
+        var v = getActiveVehicle();
+        var container = document.getElementById('expensesList');
+        if (!v) {
+          container.innerHTML = '<div class="empty-state"><strong>Belum ada kendaraan</strong>Tambahkan kendaraan di tab Setelan.</div>';
+          return;
+        }
+        var q = (document.getElementById('searchExpense').value || '').trim().toLowerCase();
+        var list = getVehicleExpenses(v.id).filter(function(e) {
+          if (activeCategoryFilter !== 'Semua' && e.category !== activeCategoryFilter) return false;
+          if (!q) return true;
+          var hay = [e.title, e.category, e.note, e.amount, e.date].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+        var sum = list.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+        document.getElementById('expenseSummaryLabel').textContent = list.length + ' Catatan · ' + formatRp(sum);
+        container.innerHTML = list.length
+          ? list.map(function(e) { return expenseCardHtml(e, false); }).join('')
+          : '<div class="empty-state"><strong>Catatan tidak ditemukan</strong>Coba ubah kata kunci atau tambah catatan baru.</div>';
+        bindPhotoClicks(container);
+      }
+
+      function renderRemindersTab() {
+        var v = getActiveVehicle();
+        var container = document.getElementById('remindersList');
+        if (!v) {
+          container.innerHTML = '<div class="empty-state"><strong>Belum ada kendaraan</strong>Tambahkan kendaraan di tab Setelan.</div>';
+          return;
+        }
+        var list = getVehicleReminders(v.id);
+        container.innerHTML = list.length
+          ? list.map(function(r) { return reminderCardHtml(r, v.odometer, false); }).join('')
+          : '<div class="empty-state"><strong>Belum ada pengingat</strong>Tambahkan jadwal perawatan berkala atau pajak STNK.</div>';
+      }
+
+      function filterExpensesByPeriod(expenses, period) {
+        var now = new Date();
+        var curYm = todayIso().slice(0, 7);
+        var curYear = String(now.getFullYear());
+        if (period === 'this_month') {
+          return expenses.filter(function(e) { return (e.date || '').slice(0, 7) === curYm; });
+        }
+        if (period === 'this_year') {
+          return expenses.filter(function(e) { return (e.date || '').slice(0, 4) === curYear; });
+        }
+        if (period === 'last_3') {
+          var cutoff = new Date(now.getFullYear(), now.getMonth() - 2, 1);
+          var cutIso = cutoff.getFullYear() + '-' + String(cutoff.getMonth() + 1).padStart(2, '0') + '-01';
+          return expenses.filter(function(e) { return (e.date || '') >= cutIso; });
+        }
+        return expenses;
+      }
+
+      function renderReportTab() {
+        var v = getActiveVehicle();
+        var period = document.getElementById('reportPeriod').value;
+        var allExpenses = v ? getVehicleExpenses(v.id) : [];
+        var list = filterExpensesByPeriod(allExpenses, period);
+
+        var total = list.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+        var monthsSet = {};
+        list.forEach(function(e) { if (e.date) monthsSet[e.date.slice(0, 7)] = true; });
+        var monthCount = Math.max(1, Object.keys(monthsSet).length);
+        var fuelRows = list.filter(function(e) { return e.category === 'BBM'; });
+        var liters = fuelRows.reduce(function(s, e) { return s + (Number(e.liters) || 0); }, 0);
+        var fuelCost = fuelRows.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+        var fuelStats = computeFuelStats(list);
+
+        document.getElementById('repTotal').textContent = formatRp(total);
+        document.getElementById('repCount').textContent = list.length + ' transaksi';
+        document.getElementById('repAvgMonth').textContent = formatRp(list.length ? total / monthCount : 0);
+        document.getElementById('repMonthSpan').textContent = list.length ? monthCount + ' bulan aktif' : '-';
+        document.getElementById('repLiters').textContent = liters.toFixed(1) + ' L';
+        document.getElementById('repFuelCost').textContent = formatRp(fuelCost);
+        document.getElementById('repKmPerL').textContent = fuelStats.kmPerL ? fuelStats.kmPerL.toFixed(1) + ' km/L' : '-';
+        document.getElementById('repCostPerKm').textContent = fuelStats.costPerKm ? formatRp(fuelStats.costPerKm) + '/km' : '-';
+
+        // Category breakdown
+        var catTotals = {};
+        list.forEach(function(e) {
+          catTotals[e.category] = (catTotals[e.category] || 0) + (Number(e.amount) || 0);
+        });
+        var catEntries = Object.keys(catTotals)
+          .map(function(k) { return { cat: k, val: catTotals[k] }; })
+          .sort(function(a, b) { return b.val - a.val; });
+
+        var catChart = document.getElementById('categoryChart');
+        if (!catEntries.length) {
+          catChart.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">Belum ada data pada periode ini.</div>';
+        } else {
+          catChart.innerHTML = catEntries.map(function(item) {
+            var pct = total > 0 ? Math.round((item.val / total) * 100) : 0;
+            return '<div>' +
+              '<div class="bar-row-head"><span>' + esc((CAT_ICONS[item.cat] || '•') + ' ' + item.cat) + '</span><strong class="tabular">' + formatRp(item.val) + ' (' + pct + '%)</strong></div>' +
+              '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(2, pct) + '%;"></div></div>' +
+            '</div>';
+          }).join('');
+        }
+
+        // Last 6 months bar chart
+        var shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        var buckets = [];
+        var now = new Date();
+        for (var i = 5; i >= 0; i--) {
+          var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          var key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+          var sum = allExpenses
+            .filter(function(e) { return (e.date || '').slice(0, 7) === key; })
+            .reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+          buckets.push({ label: shortMonths[d.getMonth()], sum: sum });
+        }
+        var maxVal = Math.max(1, Math.max.apply(null, buckets.map(function(b) { return b.sum; })));
+        document.getElementById('monthlyChart').innerHTML = buckets.map(function(b) {
+          var hPct = b.sum > 0 ? Math.max(8, Math.round((b.sum / maxVal) * 85)) : 4;
+          var shortVal = b.sum >= 1000000 ? (b.sum / 1000000).toFixed(1) + 'jt' : (b.sum >= 1000 ? Math.round(b.sum / 1000) + 'rb' : '');
+          return '<div class="month-col">' +
+            '<span class="month-val tabular">' + shortVal + '</span>' +
+            '<div class="month-bar" style="height:' + hPct + '%;"></div>' +
+            '<span class="month-lbl">' + b.label + '</span>' +
+          '</div>';
+        }).join('');
+
+        // Print metadata & table
+        var periodLabels = {
+          all: 'Semua Waktu',
+          this_month: 'Bulan Ini',
+          last_3: '3 Bulan Terakhir',
+          this_year: 'Tahun Ini'
+        };
+        document.getElementById('printReportMeta').textContent = (v ? v.name + ' (' + v.plate + ')' : 'Tanpa Kendaraan') +
+          ' · Periode: ' + (periodLabels[period] || period) + ' · Dicetak: ' + formatDateId(todayIso());
+        document.getElementById('printTxBody').innerHTML = list.map(function(e) {
+          return '<tr>' +
+            '<td>' + esc(formatDateId(e.date)) + '</td>' +
+            '<td>' + esc(e.category) + '</td>' +
+            '<td>' + esc(e.title) + (e.note ? ' — ' + esc(e.note) : '') + '</td>' +
+            '<td>' + (e.odometer ? esc(formatNum(e.odometer) + ' km') : '-') + '</td>' +
+            '<td style="text-align:right;">' + esc(formatRp(e.amount)) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderSettingsTab() {
+        var vList = document.getElementById('vehiclesList');
+        var active = getActiveVehicle();
+        if (!state.vehicles.length) {
+          vList.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">Belum ada mobil terdaftar.</div>';
+        } else {
+          vList.innerHTML = state.vehicles.map(function(car) {
+            var isAct = active && car.id === active.id;
+            return '<div class="setting-row">' +
+              '<div>' +
+                '<div class="setting-title">' + esc(car.name) + (isAct ? ' <span class="badge badge-ok" style="margin-left:6px;">Aktif</span>' : '') + '</div>' +
+                '<div class="setting-desc">' + esc(car.plate) + (car.year ? ' · ' + esc(car.year) : '') + ' · ' + formatNum(car.odometer || 0) + ' km</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;">' +
+                (!isAct ? '<button type="button" class="btn btn-secondary btn-sm" onclick="selectVehicle(\'' + esc(car.id) + '\')">Pilih</button>' : '') +
+                '<button type="button" class="btn btn-secondary btn-sm" onclick="editVehicle(\'' + esc(car.id) + '\')">Edit</button>' +
+                (state.vehicles.length > 1 ? '<button type="button" class="btn btn-danger btn-sm" onclick="deleteVehicle(\'' + esc(car.id) + '\')">Hapus</button>' : '') +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+
+        var cList = document.getElementById('contactsList');
+        cList.innerHTML = state.contacts.map(function(c) {
+          var digits = String(c.phone || '').replace(/[^0-9+]/g, '');
+          var waNum = digits.replace(/^0/, '62').replace(/\+/g, '');
+          var showWa = waNum.length >= 9;
+          return '<div class="contact-item">' +
+            '<div style="min-width:0;">' +
+              '<div class="setting-title">' + esc(c.name) + '</div>' +
+              '<div class="setting-desc">' + esc(c.phone) + (c.role ? ' · ' + esc(c.role) : '') + '</div>' +
+            '</div>' +
+            '<div class="contact-links">' +
+              '<a class="call-link" href="tel:' + esc(digits) + '">Telepon</a>' +
+              (showWa ? '<a class="call-link wa-link" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener">WA</a>' : '') +
+              (!c.preset ? '<button type="button" class="btn btn-danger btn-sm" style="min-height:32px;padding:4px 8px;" onclick="deleteContact(\'' + esc(c.id) + '\')">✕</button>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHomeTab();
+        renderExpensesTab();
+        renderRemindersTab();
+        renderReportTab();
+        renderSettingsTab();
+      }
+
+      // Downloads via Blob (intercepted cleanly by MainActivity.kt AndroidBridge)
+      function downloadBlob(content, filename, mimeType) {
+        var blob = new Blob([content], { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+      }
+
+      // Expense CRUD
+      window.openExpenseModal = function(presetCategory) {
+        var v = getActiveVehicle();
+        if (!v) {
+          showToast('Tambahkan mobil terlebih dahulu di tab Setelan.');
+          window.switchTab('pengaturan');
+          return;
+        }
+        document.getElementById('expenseModalTitle').textContent = 'Tambah Catatan';
+        document.getElementById('expId').value = '';
+        document.getElementById('expDate').value = todayIso();
+        document.getElementById('expCategory').value = presetCategory || 'BBM';
+        document.getElementById('expTitle').value = '';
+        document.getElementById('expAmount').value = '';
+        document.getElementById('expOdo').value = v.odometer || '';
+        document.getElementById('expLiters').value = '';
+        document.getElementById('expNote').value = '';
+        document.getElementById('expPhotoInput').value = '';
+        pendingPhotoData = null;
+        document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
+        toggleLitersField();
+        openModal('expenseModal');
+      };
+
+      window.editExpense = function(id) {
+        var e = state.expenses.find(function(x) { return x.id === id; });
+        if (!e) return;
+        document.getElementById('expenseModalTitle').textContent = 'Edit Catatan';
+        document.getElementById('expId').value = e.id;
+        document.getElementById('expDate').value = e.date || todayIso();
+        document.getElementById('expCategory').value = e.category || 'Lainnya';
+        document.getElementById('expTitle').value = e.title || '';
+        document.getElementById('expAmount').value = e.amount || 0;
+        document.getElementById('expOdo').value = e.odometer || '';
+        document.getElementById('expLiters').value = e.liters || '';
+        document.getElementById('expNote').value = e.note || '';
+        document.getElementById('expPhotoInput').value = '';
+        pendingPhotoData = e.photo || null;
+        if (pendingPhotoData) {
+          document.getElementById('expPhotoPreview').src = pendingPhotoData;
+          document.getElementById('expPhotoPreviewWrap').classList.remove('hidden');
+        } else {
+          document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
+        }
+        toggleLitersField();
+        openModal('expenseModal');
+      };
+
+      window.deleteExpense = function(id) {
+        if (!confirm('Hapus catatan ini?')) return;
+        state.expenses = state.expenses.filter(function(x) { return x.id !== id; });
+        saveState();
+        renderAll();
+        showToast('Catatan dihapus.');
+      };
+
+      window.clearExpensePhoto = function() {
+        pendingPhotoData = null;
+        document.getElementById('expPhotoInput').value = '';
+        document.getElementById('expPhotoPreview').src = '';
+        document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
+      };
+
+      function toggleLitersField() {
+        var isFuel = document.getElementById('expCategory').value === 'BBM';
+        document.getElementById('fuelLitersGroup').classList.toggle('hidden', !isFuel);
+      }
+
+      document.getElementById('expCategory').addEventListener('change', toggleLitersField);
+
+      // Compress image before storing in localStorage
+      document.getElementById('expPhotoInput').addEventListener('change', function(ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(loadEv) {
+          var img = new Image();
+          img.onload = function() {
+            var maxW = 1024;
+            var w = img.width;
+            var h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            pendingPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+            document.getElementById('expPhotoPreview').src = pendingPhotoData;
+            document.getElementById('expPhotoPreviewWrap').classList.remove('hidden');
+          };
+          img.src = loadEv.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('expenseForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var v = getActiveVehicle();
+        if (!v) return;
+        var id = document.getElementById('expId').value;
+        var category = document.getElementById('expCategory').value;
+        var odoVal = document.getElementById('expOdo').value;
+        var litersVal = document.getElementById('expLiters').value;
+        var payload = {
+          id: id || uid('exp'),
+          vehicleId: v.id,
+          date: document.getElementById('expDate').value || todayIso(),
+          category: category,
+          title: document.getElementById('expTitle').value.trim(),
+          amount: Math.max(0, Number(document.getElementById('expAmount').value) || 0),
+          odometer: odoVal ? Number(odoVal) : null,
+          liters: (category === 'BBM' && litersVal) ? Number(litersVal) : null,
+          note: document.getElementById('expNote').value.trim(),
+          photo: pendingPhotoData || null
+        };
+        if (id) {
+          var idx = state.expenses.findIndex(function(x) { return x.id === id; });
+          if (idx !== -1) state.expenses[idx] = payload;
+        } else {
+          state.expenses.push(payload);
+        }
+        if (payload.odometer && payload.odometer > (Number(v.odometer) || 0)) {
+          v.odometer = payload.odometer;
+        }
+        if (saveState()) {
+          closeModal('expenseModal');
+          renderAll();
+          showToast(id ? 'Catatan diperbarui.' : 'Catatan tersimpan.');
+        }
+      });
+
+      // Reminder CRUD & ICS Export
+      window.openReminderModal = function() {
+        var v = getActiveVehicle();
+        if (!v) {
+          showToast('Tambahkan mobil terlebih dahulu di tab Setelan.');
+          return;
+        }
+        document.getElementById('reminderModalTitle').textContent = 'Tambah Pengingat';
+        document.getElementById('remId').value = '';
+        document.getElementById('remTitle').value = '';
+        document.getElementById('remCategory').value = 'Ganti Oli';
+        document.getElementById('remDueDate').value = addDaysIso(30);
+        document.getElementById('remDueOdo').value = '';
+        document.getElementById('remNote').value = '';
+        openModal('reminderModal');
+      };
+
+      window.editReminder = function(id) {
+        var r = state.reminders.find(function(x) { return x.id === id; });
+        if (!r) return;
+        document.getElementById('reminderModalTitle').textContent = 'Edit Pengingat';
+        document.getElementById('remId').value = r.id;
+        document.getElementById('remTitle').value = r.title || '';
+        document.getElementById('remCategory').value = r.category || 'Lainnya';
+        document.getElementById('remDueDate').value = r.dueDate || '';
+        document.getElementById('remDueOdo').value = r.dueOdo || '';
+        document.getElementById('remNote').value = r.note || '';
+        openModal('reminderModal');
+      };
+
+      window.toggleReminderDone = function(id) {
+        var r = state.reminders.find(function(x) { return x.id === id; });
+        if (!r) return;
+        r.done = !r.done;
+        saveState();
+        renderAll();
+        showToast(r.done ? 'Pengingat ditandai selesai.' : 'Pengingat diaktifkan kembali.');
+      };
+
+      window.deleteReminder = function(id) {
+        if (!confirm('Hapus pengingat ini?')) return;
+        state.reminders = state.reminders.filter(function(x) { return x.id !== id; });
+        saveState();
+        renderAll();
+        showToast('Pengingat dihapus.');
+      };
+
+      document.getElementById('reminderForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var v = getActiveVehicle();
+        if (!v) return;
+        var id = document.getElementById('remId').value;
+        var existing = id ? state.reminders.find(function(x) { return x.id === id; }) : null;
+        var dueOdo = document.getElementById('remDueOdo').value;
+        var payload = {
+          id: id || uid('rem'),
+          vehicleId: v.id,
+          title: document.getElementById('remTitle').value.trim(),
+          category: document.getElementById('remCategory').value,
+          dueDate: document.getElementById('remDueDate').value || '',
+          dueOdo: dueOdo ? Number(dueOdo) : null,
+          note: document.getElementById('remNote').value.trim(),
+          done: existing ? Boolean(existing.done) : false
+        };
+        if (id) {
+          var idx = state.reminders.findIndex(function(x) { return x.id === id; });
+          if (idx !== -1) state.reminders[idx] = payload;
+        } else {
+          state.reminders.push(payload);
+        }
+        saveState();
+        closeModal('reminderModal');
+        renderAll();
+        showToast('Pengingat tersimpan.');
+      });
+
+      function icsEscape(s) {
+        return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+      }
+
+      function buildIcs(reminders, vehicle) {
+        var lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Catat Mobilku//ID',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH'
+        ];
+        var stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        reminders.forEach(function(r) {
+          if (!r.dueDate) return;
+          var dt = r.dueDate.replace(/-/g, '');
+          var descParts = [];
+          if (vehicle) descParts.push('Mobil: ' + vehicle.name + ' (' + vehicle.plate + ')');
+          if (r.dueOdo) descParts.push('Target odometer: ' + formatNum(r.dueOdo) + ' km');
+          if (r.note) descParts.push(r.note);
+          lines.push('BEGIN:VEVENT');
+          lines.push('UID:' + r.id + '@catatmobilku.id');
+          lines.push('DTSTAMP:' + stamp);
+          lines.push('DTSTART;VALUE=DATE:' + dt);
+          lines.push('SUMMARY:' + icsEscape('[Catat Mobilku] ' + r.title));
+          lines.push('DESCRIPTION:' + icsEscape(descParts.join('\n')));
+          lines.push('END:VEVENT');
+        });
+        lines.push('END:VCALENDAR');
+        return lines.join('\r\n');
+      }
+
+      window.exportSingleReminderIcs = function(id) {
+        var r = state.reminders.find(function(x) { return x.id === id; });
+        var v = getActiveVehicle();
+        if (!r || !r.dueDate) return;
+        var slug = r.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 32) || 'pengingat';
+        downloadBlob(buildIcs([r], v), 'pengingat_' + slug + '.ics', 'text/calendar;charset=utf-8');
+        showToast('File kalender .ics dibuat.');
+      };
+
+      window.exportAllRemindersIcs = function() {
+        var v = getActiveVehicle();
+        if (!v) return;
+        var active = getVehicleReminders(v.id).filter(function(r) { return !r.done && r.dueDate; });
+        if (!active.length) {
+          showToast('Tidak ada pengingat aktif bertanggal.');
+          return;
+        }
+        downloadBlob(buildIcs(active, v), 'pengingat_catat_mobilku.ics', 'text/calendar;charset=utf-8');
+        showToast(active.length + ' pengingat diekspor ke .ics.');
+      };
+
+      // Vehicle CRUD
+      window.selectVehicle = function(id) {
+        state.activeVehicleId = id;
+        saveState();
+        renderAll();
+      };
+
+      document.getElementById('vehicleSwitcher').addEventListener('change', function() {
+        window.selectVehicle(this.value);
+      });
+
+      window.openVehicleModal = function() {
+        document.getElementById('vehicleModalTitle').textContent = 'Tambah Mobil';
+        document.getElementById('vehId').value = '';
+        document.getElementById('vehName').value = '';
+        document.getElementById('vehPlate').value = '';
+        document.getElementById('vehYear').value = new Date().getFullYear();
+        document.getElementById('vehOdo').value = '0';
+        document.getElementById('vehFuel').value = 'Bensin';
+        openModal('vehicleModal');
+      };
+
+      window.editVehicle = function(id) {
+        var v = state.vehicles.find(function(x) { return x.id === id; });
+        if (!v) return;
+        document.getElementById('vehicleModalTitle').textContent = 'Edit Mobil';
+        document.getElementById('vehId').value = v.id;
+        document.getElementById('vehName').value = v.name || '';
+        document.getElementById('vehPlate').value = v.plate || '';
+        document.getElementById('vehYear').value = v.year || '';
+        document.getElementById('vehOdo').value = v.odometer || 0;
+        document.getElementById('vehFuel').value = v.fuel || 'Bensin';
+        openModal('vehicleModal');
+      };
+
+      window.deleteVehicle = function(id) {
+        if (state.vehicles.length <= 1) {
+          showToast('Minimal harus ada 1 mobil.');
+          return;
+        }
+        if (!confirm('Hapus mobil beserta seluruh catatannya?')) return;
+        state.vehicles = state.vehicles.filter(function(x) { return x.id !== id; });
+        state.expenses = state.expenses.filter(function(x) { return x.vehicleId !== id; });
+        state.reminders = state.reminders.filter(function(x) { return x.vehicleId !== id; });
+        if (state.activeVehicleId === id) state.activeVehicleId = state.vehicles[0].id;
+        saveState();
+        renderAll();
+        showToast('Mobil dihapus.');
+      };
+
+      document.getElementById('vehicleForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var id = document.getElementById('vehId').value;
+        var payload = {
+          id: id || uid('veh'),
+          name: document.getElementById('vehName').value.trim(),
+          plate: document.getElementById('vehPlate').value.trim().toUpperCase(),
+          year: Number(document.getElementById('vehYear').value) || null,
+          odometer: Math.max(0, Number(document.getElementById('vehOdo').value) || 0),
+          fuel: document.getElementById('vehFuel').value
+        };
+        if (id) {
+          var idx = state.vehicles.findIndex(function(x) { return x.id === id; });
+          if (idx !== -1) state.vehicles[idx] = payload;
+        } else {
+          state.vehicles.push(payload);
+          state.activeVehicleId = payload.id;
+        }
+        saveState();
+        closeModal('vehicleModal');
+        renderAll();
+        showToast('Data mobil tersimpan.');
+      });
+
+      // Quick Odometer
+      document.getElementById('quickOdoBtn').addEventListener('click', function() {
+        var v = getActiveVehicle();
+        if (!v) return;
+        document.getElementById('quickOdoInput').value = v.odometer || 0;
+        openModal('odoModal');
+      });
+
+      document.getElementById('odoForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var v = getActiveVehicle();
+        if (!v) return;
+        v.odometer = Math.max(0, Number(document.getElementById('quickOdoInput').value) || 0);
+        saveState();
+        closeModal('odoModal');
+        renderAll();
+        showToast('Odometer diperbarui ke ' + formatNum(v.odometer) + ' km.');
+      });
+
+      // Emergency Contacts
+      window.openContactModal = function() {
+        document.getElementById('conName').value = '';
+        document.getElementById('conPhone').value = '';
+        document.getElementById('conRole').value = '';
+        openModal('contactModal');
+      };
+
+      window.deleteContact = function(id) {
+        state.contacts = state.contacts.filter(function(x) { return x.id !== id; });
+        saveState();
+        renderSettingsTab();
+        showToast('Kontak dihapus.');
+      };
+
+      document.getElementById('contactForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        state.contacts.push({
+          id: uid('con'),
+          name: document.getElementById('conName').value.trim(),
+          phone: document.getElementById('conPhone').value.trim(),
+          role: document.getElementById('conRole').value.trim(),
+          preset: false
+        });
+        saveState();
+        closeModal('contactModal');
+        renderSettingsTab();
+        showToast('Kontak ditambahkan.');
+      });
+
+      // Reports, Export, Backup, Restore
+      window.printReportPdf = function() {
+        window.print();
+      };
+
+      window.exportExpensesCsv = function() {
+        var v = getActiveVehicle();
+        if (!v) return;
+        var period = document.getElementById('reportPeriod').value;
+        var list = filterExpensesByPeriod(getVehicleExpenses(v.id), period);
+        if (!list.length) {
+          showToast('Tidak ada data untuk diekspor.');
+          return;
+        }
+        function csvCell(val) {
+          var s = String(val == null ? '' : val).replace(/"/g, '""');
+          return '"' + s + '"';
+        }
+        var lines = ['Tanggal,Mobil,Plat,Kategori,Judul,Nominal,Odometer,Liter,Catatan'];
+        list.forEach(function(e) {
+          lines.push([
+            csvCell(e.date),
+            csvCell(v.name),
+            csvCell(v.plate),
+            csvCell(e.category),
+            csvCell(e.title),
+            csvCell(e.amount),
+            csvCell(e.odometer || ''),
+            csvCell(e.liters || ''),
+            csvCell(e.note || '')
+          ].join(','));
+        });
+        var fname = 'catat_mobilku_' + v.plate.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + todayIso() + '.csv';
+        downloadBlob('\uFEFF' + lines.join('\r\n'), fname, 'text/csv;charset=utf-8');
+        showToast('File CSV diekspor.');
+      };
+
+      window.exportBackupJson = function() {
+        var payload = JSON.stringify(state, null, 2);
+        downloadBlob(payload, 'backup_catat_mobilku_' + todayIso() + '.json', 'application/json');
+        showToast('Backup JSON berhasil dibuat.');
+      };
+
+      document.getElementById('restoreJsonInput').addEventListener('change', function(ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(loadEv) {
+          try {
+            var imported = JSON.parse(String(loadEv.target.result || ''));
+            if (!imported || !Array.isArray(imported.vehicles) || !Array.isArray(imported.expenses)) {
+              throw new Error('Format JSON tidak dikenali.');
+            }
+            state = imported;
+            if (!Array.isArray(state.reminders)) state.reminders = [];
+            if (!Array.isArray(state.contacts)) state.contacts = defaultState().contacts;
+            applyTheme(state.theme || 'light');
+            saveState();
+            renderAll();
+            showToast('Backup berhasil dipulihkan!');
+          } catch (err) {
+            showToast('Gagal restore: ' + err.message);
+          }
+          ev.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      window.resetAllData = function() {
+        if (!confirm('Hapus semua data dan kembalikan ke contoh awal?')) return;
+        state = defaultState();
+        applyTheme(state.theme);
+        saveState();
+        renderAll();
+        showToast('Data direset ke awal.');
+      };
+
+      // Wire events
+      document.getElementById('searchExpense').addEventListener('input', renderExpensesTab);
+      document.getElementById('reportPeriod').addEventListener('change', renderReportTab);
+      document.getElementById('themeToggleBtn').addEventListener('click', function() {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        saveState();
+      });
+      document.getElementById('darkModeSwitch').addEventListener('change', function() {
+        applyTheme(this.checked ? 'dark' : 'light');
+        saveState();
+      });
+
+      // Boot
+      applyTheme(state.theme || 'light');
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

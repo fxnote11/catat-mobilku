@@ -1,0 +1,10 @@
+android-app/
+.gradle/
+build/
+*.apk
+*.aab
+*.keystore
+*.jks
+local.properties
+.DS_Store
+Thumbs.db
