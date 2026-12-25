@@ -2082,9 +2082,15 @@
           <div id="contactsList"></div>
         </div>
 
-        <div class="card" style="text-align:center;">
-          <div style="font-weight:700;">Catat Mobilku v3.0.0</div>
-          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal di perangkat Anda</div>
+        <div class="card" style="text-align:center;" id="appUpdateCard">
+          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.1.0</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal &amp; sinkron cloud</div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button class="btn btn-primary btn-sm" type="button" id="checkUpdateBtn">Cek Update</button>
+            <a class="btn btn-secondary btn-sm" id="downloadLatestApkLink" href="https://github.com/fxnote11/catat-mobilku/actions/workflows/build-apk.yml" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
+          </div>
+          <button class="btn btn-primary btn-sm btn-block hidden" type="button" id="applyUpdateBtn" style="margin-top:8px;">Muat Ulang ke Versi Terbaru</button>
+          <div id="updateStatusText" style="font-size:12px;color:var(--text-muted);margin-top:8px;" role="status" aria-live="polite"></div>
         </div>
       </section>
     </main>
@@ -5367,10 +5373,101 @@
         safeNumber: safeNumber
       };
 
+      // ===== Cek Update (same-origin sw.js check + Service Worker update + tautan APK terbaru) =====
+      var APP_VERSION = 'v3.1.0';
+      var EXPECTED_SW_CACHE = 'catat-mobilku-v8';
+      var swRegistrationRef = null;
+      var checkUpdateBtn = document.getElementById('checkUpdateBtn');
+      var applyUpdateBtn = document.getElementById('applyUpdateBtn');
+      var updateStatusEl = document.getElementById('updateStatusText');
+
+      function setUpdateStatus(msg, isHighlight) {
+        if (!updateStatusEl) return;
+        updateStatusEl.textContent = msg || '';
+        updateStatusEl.style.color = isHighlight ? 'var(--primary-text)' : 'var(--text-muted)';
+        updateStatusEl.style.fontWeight = isHighlight ? '600' : '400';
+      }
+
+      if (applyUpdateBtn) {
+        applyUpdateBtn.addEventListener('click', function() {
+          applyUpdateBtn.disabled = true;
+          applyUpdateBtn.textContent = 'Memuat versi terbaru...';
+          var clearPromise = ('caches' in window)
+            ? caches.keys().then(function(keys) {
+                return Promise.all(keys.filter(function(k) { return k.indexOf('catat-mobilku-') === 0; }).map(function(k) { return caches.delete(k); }));
+              }).catch(function() {})
+            : Promise.resolve();
+          clearPromise.then(function() {
+            if (swRegistrationRef && swRegistrationRef.waiting) {
+              swRegistrationRef.waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+            window.location.reload();
+          });
+        });
+      }
+
+      if (checkUpdateBtn) {
+        checkUpdateBtn.addEventListener('click', function() {
+          if (window.AndroidBridge) {
+            setUpdateStatus('Mode offline APK aktif. Membuka versi terbaru...', true);
+            if (typeof window.AndroidBridge.openOnlineMode === 'function') {
+              window.AndroidBridge.openOnlineMode();
+            } else {
+              showToast('Ketuk "Unduh APK Terbaru" untuk mengambil rilis terkini.');
+            }
+            return;
+          }
+          checkUpdateBtn.disabled = true;
+          checkUpdateBtn.textContent = 'Memeriksa...';
+          setUpdateStatus('Memeriksa pembaruan di server...');
+          if (applyUpdateBtn) applyUpdateBtn.classList.add('hidden');
+
+          var swUpdatePromise = (swRegistrationRef && typeof swRegistrationRef.update === 'function')
+            ? swRegistrationRef.update().catch(function() {})
+            : Promise.resolve();
+
+          var fetchCheck = fetch('./sw.js', { cache: 'no-store' })
+            .then(function(res) {
+              if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 'error'));
+              return res.text();
+            })
+            .then(function(text) {
+              var m = /CACHE_NAME\s*=\s*['"]([^'"]+)['"]/.exec(text);
+              return m ? m[1] : '';
+            });
+
+          Promise.all([swUpdatePromise, fetchCheck])
+            .then(function(results) {
+              var serverCache = results[1] || '';
+              var hasWaitingSw = Boolean(swRegistrationRef && (swRegistrationRef.waiting || swRegistrationRef.installing));
+              var isNewer = Boolean((serverCache && serverCache !== EXPECTED_SW_CACHE) || hasWaitingSw);
+              if (isNewer) {
+                var label = serverCache ? ' (' + serverCache + ')' : '';
+                setUpdateStatus('Versi baru tersedia' + label + '! Ketuk tombol di bawah untuk memperbarui.', true);
+                if (applyUpdateBtn) applyUpdateBtn.classList.remove('hidden');
+                showToast('Pembaruan tersedia!');
+              } else {
+                setUpdateStatus('Aplikasi sudah versi terbaru (' + APP_VERSION + ' · ' + EXPECTED_SW_CACHE + ').', false);
+                showToast('Sudah versi terbaru (' + APP_VERSION + ').');
+              }
+            })
+            .catch(function() {
+              setUpdateStatus('Tidak dapat memeriksa update (offline atau koneksi bermasalah).', false);
+              showToast('Gagal cek update. Periksa koneksi internet.');
+            })
+            .finally(function() {
+              checkUpdateBtn.disabled = false;
+              checkUpdateBtn.textContent = 'Cek Update';
+            });
+        });
+      }
+
       // Register PWA Service Worker on web origins only (skip inside Android WebView)
       if ('serviceWorker' in navigator && !window.AndroidBridge && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('./sw.js').catch(function() {});
+          navigator.serviceWorker.register('./sw.js').then(function(reg) {
+            swRegistrationRef = reg;
+          }).catch(function() {});
         });
       }
 
