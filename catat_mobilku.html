@@ -5489,7 +5489,8 @@
     }
 
     if (isAndroidWebView) {
-      showOpenBrowserFallback('Google memblokir popup login langsung di dalam Android WebView. Gunakan versi browser untuk masuk & menyinkronkan riwayat ke cloud, atau pakai Backup / Restore JSON di aplikasi.');
+      if (signInBtn) signInBtn.textContent = 'Buka Mode Online (Login Google)';
+      showOpenBrowserFallback('Anda sedang membuka mode offline APK. Aktifkan internet lalu ketuk "Buka Mode Online (Login Google)" untuk masuk & memulihkan riwayat dari cloud, atau gunakan Backup / Restore JSON.');
     }
 
     let auth = null;
@@ -5499,6 +5500,19 @@
     let syncTimer = null;
     let isSyncing = false;
     let createdAtCache = new Map();
+    const knownCloudIds = {
+      vehicles: new Set(),
+      expenses: new Set(),
+      reminders: new Set(),
+      contacts: new Set()
+    };
+
+    function resetKnownCloudIds() {
+      knownCloudIds.vehicles.clear();
+      knownCloudIds.expenses.clear();
+      knownCloudIds.reminders.clear();
+      knownCloudIds.contacts.clear();
+    }
 
     function handleFirestoreError(error, operationType, path) {
       const u = auth ? auth.currentUser : null;
@@ -5631,6 +5645,12 @@
           reminders,
           contacts
         });
+
+        resetKnownCloudIds();
+        vehicles.forEach((v) => knownCloudIds.vehicles.add(v.id));
+        expenses.forEach((e) => knownCloudIds.expenses.add(e.id));
+        reminders.forEach((r) => knownCloudIds.reminders.add(r.id));
+        contacts.forEach((c) => knownCloudIds.contacts.add(c.id));
 
         setBadge('Tersinkron', 'badge-ok');
         if (lastSyncEl) {
@@ -5789,20 +5809,110 @@
         };
         ops.push({ type: 'set', ref: sdk.doc(db, 'users', uid), data: userData });
 
-        // Delete removed child docs before removing parent vehicles
-        for (const r of exExp) if (!expIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'expenses', r.id) });
-        for (const r of exRem) if (!remIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'reminders', r.id) });
-        for (const r of exCon) if (!conIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'contacts', r.id) });
-        for (const r of exVeh) if (!vehIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'vehicles', r.id) });
+        // Preserve cloud records this device hasn't seen yet (never silently wipe another device's saved history)
+        const restoredVeh = [];
+        const restoredExp = [];
+        const restoredRem = [];
+        const restoredCon = [];
+
+        for (const r of exExp) {
+          if (!expIdSet.has(r.id)) {
+            if (knownCloudIds.expenses.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'expenses', r.id) });
+            else restoredExp.push(r);
+          }
+        }
+        for (const r of exRem) {
+          if (!remIdSet.has(r.id)) {
+            if (knownCloudIds.reminders.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'reminders', r.id) });
+            else restoredRem.push(r);
+          }
+        }
+        for (const r of exCon) {
+          if (!conIdSet.has(r.id)) {
+            if (knownCloudIds.contacts.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'contacts', r.id) });
+            else restoredCon.push(r);
+          }
+        }
+        for (const r of exVeh) {
+          if (!vehIdSet.has(r.id)) {
+            if (knownCloudIds.vehicles.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'vehicles', r.id) });
+            else restoredVeh.push(r);
+          }
+        }
 
         await commitOpsInBatches(ops);
 
-        setBadge('Tersinkron', 'badge-ok');
-        if (lastSyncEl) {
-          lastSyncEl.textContent = 'Tersinkron ke Cloud: ' + new Date().toLocaleTimeString('id-ID') +
-            ' (' + vehicles.length + ' mobil, ' + expenses.length + ' catatan, ' + reminders.length + ' pengingat).';
+        const restoredCount = restoredVeh.length + restoredExp.length + restoredRem.length + restoredCon.length;
+        if (restoredCount > 0) {
+          const mergedVeh = vehicles.concat(restoredVeh.map((r) => ({
+            id: r.data.id || r.id,
+            name: r.data.name,
+            plate: r.data.plate,
+            year: r.data.year != null ? r.data.year : null,
+            odometer: r.data.odometer || 0,
+            fuel: r.data.fuel || 'Bensin'
+          })));
+          const mergedExp = expenses.concat(restoredExp.map((r) => ({
+            id: r.data.id || r.id,
+            vehicleId: r.data.vehicleId,
+            date: r.data.date,
+            category: r.data.category,
+            title: r.data.title,
+            amount: r.data.amount || 0,
+            odometer: r.data.odometer != null ? r.data.odometer : null,
+            liters: r.data.liters != null ? r.data.liters : null,
+            note: r.data.note || '',
+            photo: null
+          })));
+          const mergedRem = reminders.concat(restoredRem.map((r) => ({
+            id: r.data.id || r.id,
+            vehicleId: r.data.vehicleId,
+            title: r.data.title,
+            category: r.data.category,
+            dueDate: r.data.dueDate || '',
+            dueOdo: r.data.dueOdo != null ? r.data.dueOdo : null,
+            note: r.data.note || '',
+            done: Boolean(r.data.done)
+          })));
+          const mergedCon = customContacts.concat(restoredCon.map((r) => ({
+            id: r.data.id || r.id,
+            name: r.data.name,
+            phone: r.data.phone,
+            role: r.data.role || '',
+            preset: false
+          })));
+          window.__cmApp.applyCloudState({
+            theme: st.theme === 'dark' ? 'dark' : 'light',
+            activeVehicleId: activeVid || (mergedVeh[0] ? mergedVeh[0].id : null),
+            vehicles: mergedVeh,
+            expenses: mergedExp,
+            reminders: mergedRem,
+            contacts: mergedCon
+          });
+          resetKnownCloudIds();
+          mergedVeh.forEach((v) => knownCloudIds.vehicles.add(validId(v.id, 'veh')));
+          mergedExp.forEach((e) => knownCloudIds.expenses.add(validId(e.id, 'exp')));
+          mergedRem.forEach((r) => knownCloudIds.reminders.add(validId(r.id, 'rem')));
+          mergedCon.forEach((c) => knownCloudIds.contacts.add(validId(c.id, 'con')));
+          setBadge('Tersinkron', 'badge-ok');
+          if (lastSyncEl) {
+            lastSyncEl.textContent = 'Tersinkron: ' + new Date().toLocaleTimeString('id-ID') +
+              ' (' + mergedVeh.length + ' mobil, ' + mergedExp.length + ' catatan, ' + mergedRem.length + ' pengingat).';
+          }
+          if (!silent) window.__cmApp.showToast('Sinkron selesai! ' + restoredCount + ' data lama dipulihkan dari Cloud.');
+        } else {
+          resetKnownCloudIds();
+          vehIdSet.forEach((id) => knownCloudIds.vehicles.add(id));
+          expIdSet.forEach((id) => knownCloudIds.expenses.add(id));
+          remIdSet.forEach((id) => knownCloudIds.reminders.add(id));
+          conIdSet.forEach((id) => knownCloudIds.contacts.add(id));
+          setBadge('Tersinkron', 'badge-ok');
+          if (lastSyncEl) {
+            lastSyncEl.textContent = 'Tersinkron ke Cloud: ' + new Date().toLocaleTimeString('id-ID') +
+              ' (' + vehicles.length + ' mobil, ' + expenses.length + ' catatan, ' + reminders.length + ' pengingat).';
+          }
+          if (!silent) window.__cmApp.showToast('Riwayat berhasil disinkronkan ke Cloud!');
         }
-        if (!silent) window.__cmApp.showToast('Riwayat berhasil disimpan ke Cloud!');
       } catch (err) {
         setBadge('Gagal Sync', 'badge-danger');
         if (!err || !String(err.message || '').startsWith('{')) {
@@ -5842,6 +5952,7 @@
             signedOutBox.classList.remove('hidden');
             setBadge('Belum Login', 'badge-neutral');
             createdAtCache.clear();
+            resetKnownCloudIds();
             return;
           }
           signedOutBox.classList.add('hidden');
@@ -5869,6 +5980,10 @@
       signInBtn.addEventListener('click', async () => {
         showErr('');
         if (isAndroidWebView) {
+          if (window.AndroidBridge && typeof window.AndroidBridge.openOnlineMode === 'function') {
+            window.AndroidBridge.openOnlineMode();
+            return;
+          }
           showOpenBrowserFallback('Google memblokir login popup di dalam Android WebView. Silakan buka di browser untuk masuk dengan Google.');
           return;
         }

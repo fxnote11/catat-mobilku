@@ -164,6 +164,7 @@ jobs:
               implementation("androidx.appcompat:appcompat:1.7.0")
               implementation("androidx.activity:activity-ktx:1.9.3")
               implementation("androidx.webkit:webkit:1.12.1")
+              implementation("androidx.browser:browser:1.8.0")
           }
           CM_EOF
 
@@ -172,6 +173,8 @@ jobs:
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission
                   android:name="android.permission.WRITE_EXTERNAL_STORAGE"
                   android:maxSdkVersion="28" />
@@ -186,6 +189,9 @@ jobs:
                   android:required="false" />
 
               <queries>
+                  <intent>
+                      <action android:name="android.support.customtabs.action.CustomTabsService" />
+                  </intent>
                   <intent>
                       <action android:name="android.media.action.IMAGE_CAPTURE" />
                   </intent>
@@ -393,6 +399,8 @@ jobs:
           import android.content.Intent
           import android.content.pm.PackageManager
           import android.graphics.Color
+          import android.net.ConnectivityManager
+          import android.net.NetworkCapabilities
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
@@ -414,6 +422,8 @@ jobs:
           import androidx.activity.OnBackPressedCallback
           import androidx.activity.result.contract.ActivityResultContracts
           import androidx.appcompat.app.AppCompatActivity
+          import androidx.browser.customtabs.CustomTabColorSchemeParams
+          import androidx.browser.customtabs.CustomTabsIntent
           import androidx.core.content.ContextCompat
           import androidx.core.content.FileProvider
           import androidx.core.view.WindowCompat
@@ -430,6 +440,7 @@ jobs:
               companion object {
                   private const val APP_ORIGIN = "https://appassets.androidplatform.net"
                   private const val APP_ASSETS_PREFIX = "$APP_ORIGIN/assets/"
+                  private const val ONLINE_APP_URL = "https://fxnote11.github.io/catat-mobilku/"
                   private const val MAX_EXPORT_BYTES = 15 * 1024 * 1024
                   private val ALLOWED_SCHEMES = setOf("tel", "mailto", "https", "http")
                   private val ALLOWED_EXTENSIONS = setOf("csv", "json", "ics", "txt", "png")
@@ -449,6 +460,8 @@ jobs:
               private var tempCameraPath: String? = null
               private var pendingGeoOrigin: String? = null
               private var pendingGeoCallback: GeolocationPermissions.Callback? = null
+              private var launchedCustomTab: Boolean = false
+              private var customTabPaused: Boolean = false
               @Volatile
               private var trustedPageLoaded: Boolean = false
 
@@ -494,11 +507,80 @@ jobs:
                   tempCameraPath = null
               }
 
+              private fun isNetworkAvailable(): Boolean {
+                  return try {
+                      val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                      val network = cm.activeNetwork ?: return false
+                      val caps = cm.getNetworkCapabilities(network) ?: return false
+                      caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                  } catch (_: Exception) {
+                      false
+                  }
+              }
+
+              private fun hasCustomTabsBrowser(): Boolean {
+                  return try {
+                      val serviceIntent = Intent("android.support.customtabs.action.CustomTabsService")
+                      val resolveInfos = packageManager.queryIntentServices(serviceIntent, 0)
+                      resolveInfos.isNotEmpty()
+                  } catch (_: Exception) {
+                      false
+                  }
+              }
+
+              private fun launchOnlineCustomTab(closeOnReturn: Boolean): Boolean {
+                  return try {
+                      val colorParams = CustomTabColorSchemeParams.Builder()
+                          .setToolbarColor(Color.parseColor("#0F766E"))
+                          .setNavigationBarColor(Color.parseColor("#0F766E"))
+                          .build()
+                      val customTabsIntent = CustomTabsIntent.Builder()
+                          .setDefaultColorSchemeParams(colorParams)
+                          .setShowTitle(true)
+                          .setUrlBarHidingEnabled(true)
+                          .build()
+                      if (closeOnReturn) {
+                          launchedCustomTab = true
+                          customTabPaused = false
+                      }
+                      customTabsIntent.launchUrl(this, Uri.parse(ONLINE_APP_URL))
+                      true
+                  } catch (_: Exception) {
+                      launchedCustomTab = false
+                      customTabPaused = false
+                      false
+                  }
+              }
+
+              override fun onPause() {
+                  super.onPause()
+                  if (launchedCustomTab) {
+                      customTabPaused = true
+                  }
+              }
+
+              override fun onResume() {
+                  super.onResume()
+                  if (launchedCustomTab && customTabPaused) {
+                      launchedCustomTab = false
+                      customTabPaused = false
+                      finish()
+                  }
+              }
+
               @SuppressLint("SetJavaScriptEnabled")
               @Suppress("DEPRECATION")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
                   cleanupStaleCameraFiles()
+
+                  // Launch the live HTTPS app in Chrome Custom Tabs when online so Google Sign-In & Firestore sync work natively
+                  if (savedInstanceState == null && isNetworkAvailable() && hasCustomTabsBrowser()) {
+                      if (launchOnlineCustomTab(closeOnReturn = true)) {
+                          return
+                      }
+                  }
+
                   WebView.setWebContentsDebuggingEnabled(false)
                   webView = WebView(this)
                   setContentView(webView)
@@ -721,7 +803,9 @@ jobs:
 
               override fun onSaveInstanceState(outState: Bundle) {
                   super.onSaveInstanceState(outState)
-                  webView.saveState(outState)
+                  if (::webView.isInitialized) {
+                      webView.saveState(outState)
+                  }
               }
 
               private fun injectAndroidEnhancements() {
@@ -861,6 +945,32 @@ jobs:
               }
 
               inner class AndroidBridge {
+
+                  @JavascriptInterface
+                  fun openOnlineMode() {
+                      if (!trustedPageLoaded) return
+                      runOnUiThread {
+                          if (!isNetworkAvailable()) {
+                              Toast.makeText(
+                                  this@MainActivity,
+                                  "Tidak ada koneksi internet. Aktifkan data/Wi-Fi lalu coba lagi.",
+                                  Toast.LENGTH_LONG
+                              ).show()
+                              return@runOnUiThread
+                          }
+                          if (!launchOnlineCustomTab(closeOnReturn = false)) {
+                              try {
+                                  startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ONLINE_APP_URL)))
+                              } catch (_: Exception) {
+                                  Toast.makeText(
+                                      this@MainActivity,
+                                      "Tidak ada browser yang mendukung mode online.",
+                                      Toast.LENGTH_LONG
+                                  ).show()
+                              }
+                          }
+                      }
+                  }
 
                   @Suppress("DEPRECATION")
                   @JavascriptInterface
