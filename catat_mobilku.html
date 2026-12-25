@@ -44,6 +44,7 @@
 
     html[data-theme="dark"],
     html.dark {
+      color-scheme: dark;
       --bg: #0F172A;
       --surface: #1E293B;
       --surface-alt: #0B1220;
@@ -52,11 +53,11 @@
       --text-secondary: #CBD5E1;
       --text-muted: #94A3B8;
       --border: #334155;
-      --primary: #14B8A6;
-      --primary-hover: #2DD4BF;
-      --primary-soft: rgba(20, 184, 166, 0.16);
-      --primary-text: #2DD4BF;
-      --accent-ink: #042F2E;
+      --primary: #2DD4BF;
+      --primary-hover: #5EEAD4;
+      --primary-soft: rgba(45, 212, 191, 0.16);
+      --primary-text: #5EEAD4;
+      --accent-ink: #022C22;
       --success: #4ADE80;
       --success-soft: rgba(34, 197, 94, 0.16);
       --warning: #FBBF24;
@@ -1465,6 +1466,94 @@
       font-weight: 800;
       margin-top: 2px;
     }
+
+    .preset-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .preset-edit-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-text);
+      background: var(--primary-soft);
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .fuel-price-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .unit-price-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-text);
+      margin-top: 5px;
+    }
+
+    .fuel-price-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 12px 0 6px;
+    }
+
+    .fuel-price-group-title:first-child {
+      margin-top: 0;
+    }
+
+    .fuel-price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .fuel-price-row:last-child {
+      border-bottom: none;
+    }
+
+    .fuel-price-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .fuel-price-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .fuel-price-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .fuel-price-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .fuel-price-input {
+      width: 108px;
+      text-align: right;
+      padding: 7px 9px;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -1814,7 +1903,7 @@
         </div>
 
         <div class="card" style="text-align:center;">
-          <div style="font-weight:700;">Catat Mobilku v2.0.0</div>
+          <div style="font-weight:700;">Catat Mobilku v3.0.0</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal di perangkat Anda</div>
         </div>
       </section>
@@ -1884,13 +1973,17 @@
           </div>
         </div>
         <div class="form-group" id="quickFuelPresetGroup">
-          <label class="form-label">Quick-Log 1-Tap (estimasi harga — bebas ubah)</label>
+          <div class="preset-header">
+            <label class="form-label" style="margin-bottom:0;">Quick-Log 1-Tap</label>
+            <button class="preset-edit-btn" type="button" id="openFuelPriceModalBtn">Ubah Harga</button>
+          </div>
           <div class="preset-grid" id="fuelTypePresets"></div>
           <div class="preset-grid" id="fuelAmountPresets"></div>
+          <div class="fuel-price-meta" id="fuelPriceMetaLabel">Acuan resmi Des 2026 (DKI) · otomatis update dari catatan terakhir</div>
         </div>
         <div class="form-group">
           <label class="form-label" for="expTitle">Judul / Lokasi (SPBU / Bengkel)</label>
-          <input class="field-input" type="text" id="expTitle" placeholder="Contoh: Isi Pertamax Shell" required>
+          <input class="field-input" type="text" id="expTitle" placeholder="Contoh: Isi Pertamax SPBU" required>
         </div>
         <div class="form-row">
           <div class="form-group">
@@ -1905,6 +1998,7 @@
         <div class="form-group" id="fuelLitersGroup">
           <label class="form-label" for="expLiters" id="fuelLitersLabel">Jumlah Liter BBM (opsional)</label>
           <input class="field-input tabular" type="number" id="expLiters" min="0" step="0.01" placeholder="Contoh: 20.5">
+          <div class="unit-price-hint hidden" id="expUnitPriceHint"></div>
         </div>
         <div class="form-group">
           <label class="form-label" for="expNote">Catatan Tambahan</label>
@@ -2198,6 +2292,30 @@
     </div>
   </div>
 
+  <!-- MODAL: Ubah Harga BBM & EV -->
+  <div class="modal-backdrop hidden" id="fuelPriceModal" role="dialog" aria-modal="true" aria-labelledby="fuelPriceModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="fuelPriceModalTitle">Harga BBM &amp; EV</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('fuelPriceModal')" aria-label="Tutup">✕</button>
+      </div>
+      <div class="info-banner" style="margin-bottom:12px;">
+        Acuan resmi <strong>Des 2026</strong> (DKI Jakarta / PBBKB 5%). Setiap kali kamu menyimpan catatan BBM/EV dengan nominal &amp; liter/kWh, tarif jenis tersebut otomatis diperbarui mengikuti harga terbaru yang kamu bayar.
+      </div>
+      <form id="fuelPriceForm">
+        <div id="fuelPriceFormList"></div>
+        <div class="btn-row" style="margin-top:12px;margin-bottom:8px;">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('fuelPriceModal')">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Harga</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-sm" type="button" id="resetFuelPricesBtn">Reset Acuan Des 2026</button>
+          <a class="btn btn-secondary btn-sm" href="https://mypertamina.id/fuels-harga" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Cek Harga Resmi</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Lightbox (used by MainActivity.kt back button handler) -->
   <div id="lightbox" class="hidden" onclick="if(event.target===this) closeLightbox()">
     <button class="lb-close" type="button" onclick="closeLightbox()">Tutup ✕</button>
@@ -2213,6 +2331,34 @@
 
       var STORAGE_KEY = 'catat_mobilku_v2';
       var CATEGORIES = ['Semua', 'BBM', 'Servis', 'Ganti Oli', 'Pajak/STNK', 'Parkir & Tol', 'Asuransi', 'Lainnya'];
+      // Verified official prices per Dec 2026 (DKI Jakarta / PBBKB 5%)
+      var FUEL_PRESETS_BASE_DATE = '2026-12-25';
+      var FUEL_PRESETS = [
+        { key: 'pertalite', label: 'Pertalite', fullName: 'Pertalite (RON 90)', price: 10000, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertalite SPBU', quick: true, keywords: ['pertalite'] },
+        { key: 'pertamax', label: 'Pertamax', fullName: 'Pertamax (RON 92)', price: 15950, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertamax SPBU', quick: true, keywords: ['pertamax'] },
+        { key: 'pertamax_green', label: 'Green 95', fullName: 'Pertamax Green 95', price: 19150, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertamax Green 95', quick: true, keywords: ['green 95', 'pertamax green', 'green'] },
+        { key: 'turbo', label: 'Turbo', fullName: 'Pertamax Turbo (RON 98)', price: 19600, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertamax Turbo', quick: true, keywords: ['pertamax turbo', 'turbo', 'ron 98'] },
+        { key: 'shell_vpower', label: 'V-Power', fullName: 'Shell V-Power', price: 19330, unit: 'L', fuelType: 'Bensin', title: 'Isi Shell V-Power', quick: true, keywords: ['shell v-power', 'v-power', 'vpower'] },
+        { key: 'shell_nitro', label: 'Nitro+', fullName: 'Shell V-Power Nitro+', price: 19600, unit: 'L', fuelType: 'Bensin', title: 'Isi Shell Nitro+', quick: false, keywords: ['nitro+', 'nitro'] },
+        { key: 'bp_92', label: 'BP 92', fullName: 'BP 92', price: 16130, unit: 'L', fuelType: 'Bensin', title: 'Isi BP 92', quick: true, keywords: ['bp 92', 'bp92'] },
+        { key: 'revvo_92', label: 'Revvo 92', fullName: 'Vivo Revvo 92', price: 16130, unit: 'L', fuelType: 'Bensin', title: 'Isi Revvo 92', quick: false, keywords: ['revvo 92', 'revvo92'] },
+        { key: 'revvo_95', label: 'Revvo 95', fullName: 'Vivo Revvo 95', price: 19330, unit: 'L', fuelType: 'Bensin', title: 'Isi Revvo 95', quick: false, keywords: ['revvo 95', 'revvo95'] },
+        { key: 'biosolar', label: 'Biosolar', fullName: 'Biosolar', price: 6800, unit: 'L', fuelType: 'Solar', title: 'Isi Biosolar SPBU', quick: true, keywords: ['biosolar', 'bio solar', 'solar'] },
+        { key: 'dexlite', label: 'Dexlite', fullName: 'Dexlite', price: 23700, unit: 'L', fuelType: 'Solar', title: 'Isi Dexlite SPBU', quick: true, keywords: ['dexlite', 'dex lite'] },
+        { key: 'pertamina_dex', label: 'Pertamina Dex', fullName: 'Pertamina Dex', price: 25200, unit: 'L', fuelType: 'Solar', title: 'Isi Pertamina Dex', quick: true, keywords: ['pertamina dex', 'pertadex'] },
+        { key: 'shell_diesel', label: 'V-P Diesel', fullName: 'Shell V-Power / BP Ult / Primus Diesel', price: 25420, unit: 'L', fuelType: 'Solar', title: 'Isi Shell V-Power Diesel', quick: true, keywords: ['v-power diesel', 'shell diesel', 'bp ultimate diesel', 'diesel primus'] },
+        { key: 'spklu', label: 'SPKLU PLN', fullName: 'PLN SPKLU (EV)', price: 2466, unit: 'kWh', fuelType: 'Listrik', title: 'Isi Daya SPKLU', quick: true, keywords: ['spklu', 'fast charging', 'ultra fast', 'voltron', 'pln'] },
+        { key: 'home_r1', label: 'Home R-1', fullName: 'Home Charging R-1 (1.3–2.2 kVA)', price: 1445, unit: 'kWh', fuelType: 'Listrik', title: 'Home Charging R-1', quick: true, keywords: ['home r-1', 'home r1', 'r-1'] },
+        { key: 'home_r2', label: 'Home R-2/R-3', fullName: 'Home Charging R-2/R-3 (≥3.5 kVA)', price: 1700, unit: 'kWh', fuelType: 'Listrik', title: 'Home Charging R-2/R-3', quick: true, keywords: ['home r-2', 'home r2', 'home r-3', 'r-2', 'r-3'] }
+      ];
+      var FUEL_PRESET_MAP = {};
+      FUEL_PRESETS.forEach(function(p) { FUEL_PRESET_MAP[p.key] = p; });
+      // Match more specific fuel labels before generic names (e.g. Turbo/Green before Pertamax, Diesel/Nitro before V-Power)
+      var FUEL_MATCH_ORDER = [
+        'pertamax_green', 'turbo', 'shell_diesel', 'shell_nitro', 'shell_vpower',
+        'pertamina_dex', 'dexlite', 'biosolar', 'revvo_95', 'revvo_92', 'bp_92',
+        'pertalite', 'pertamax', 'home_r1', 'home_r2', 'spklu'
+      ];
       var CAT_ICONS = {
         'BBM': '⛽',
         'Servis': '🔧',
@@ -2339,6 +2485,8 @@
           theme: 'light',
           activeVehicleId: vId,
           budgets: { veh_demo_1: 1500000 },
+          fuelPrices: {},
+          fuelPriceDates: {},
           vehicles: [
             {
               id: vId,
@@ -2356,9 +2504,9 @@
               date: addDaysIso(-2),
               category: 'BBM',
               title: 'Isi Pertamax SPBU',
-              amount: 325000,
+              amount: 319000,
               odometer: 42850,
-              liters: 25.0,
+              liters: 20.0,
               note: 'Isi penuh perjalanan kerja',
               photo: null
             },
@@ -2380,9 +2528,9 @@
               date: addDaysIso(-18),
               category: 'BBM',
               title: 'Isi Pertamax SPBU',
-              amount: 312000,
+              amount: 287100,
               odometer: 42530,
-              liters: 24.0,
+              liters: 18.0,
               note: '',
               photo: null
             },
@@ -2550,10 +2698,36 @@
           });
         }
 
+        var fuelPrices = {};
+        if (raw.fuelPrices && typeof raw.fuelPrices === 'object' && !Array.isArray(raw.fuelPrices)) {
+          Object.keys(raw.fuelPrices).forEach(function(k) {
+            var preset = FUEL_PRESET_MAP[k];
+            if (!preset) return;
+            var minP = preset.fuelType === 'Listrik' ? 500 : 3000;
+            var maxP = preset.fuelType === 'Listrik' ? 20000 : 60000;
+            var val = Math.round(Number(raw.fuelPrices[k]));
+            if (isFinite(val) && val >= minP && val <= maxP) {
+              fuelPrices[k] = val;
+            }
+          });
+        }
+
+        var fuelPriceDates = {};
+        if (raw.fuelPriceDates && typeof raw.fuelPriceDates === 'object' && !Array.isArray(raw.fuelPriceDates)) {
+          Object.keys(raw.fuelPriceDates).forEach(function(k) {
+            if (FUEL_PRESET_MAP[k] && raw.fuelPriceDates[k]) {
+              var d = sanitizeDate(raw.fuelPriceDates[k], '');
+              if (d) fuelPriceDates[k] = d;
+            }
+          });
+        }
+
         return {
           theme: raw.theme === 'dark' ? 'dark' : 'light',
           activeVehicleId: activeVehicleId,
           budgets: budgets,
+          fuelPrices: fuelPrices,
+          fuelPriceDates: fuelPriceDates,
           vehicles: vehicles,
           expenses: expenses,
           reminders: reminders,
@@ -2707,6 +2881,9 @@
       };
 
       function openModal(id) {
+        clearTimeout(toastTimer);
+        var toastEl = document.getElementById('toast');
+        if (toastEl) toastEl.classList.add('hidden');
         var el = document.getElementById(id);
         if (el) el.classList.remove('hidden');
       }
@@ -3181,6 +3358,7 @@
         document.getElementById('fuelLitersLabel').textContent = isEv ? 'Energi Pengisian (kWh, opsional)' : 'Jumlah Liter BBM (opsional)';
         document.getElementById('expLiters').placeholder = isEv ? 'Contoh: 35.5' : 'Contoh: 20.5';
         if (isFuel && typeof renderFuelPresets === 'function') renderFuelPresets();
+        if (typeof updateUnitPriceHint === 'function') updateUnitPriceHint();
       }
 
       document.getElementById('expCategory').addEventListener('change', toggleLitersField);
@@ -3264,10 +3442,18 @@
         if (payload.odometer && payload.odometer > (Number(v.odometer) || 0)) {
           v.odometer = payload.odometer;
         }
+        var updatedFuelInfo = null;
+        if (payload.category === 'BBM' && payload.amount > 0 && payload.liters > 0 && typeof maybeUpdateFuelPriceFromExpense === 'function') {
+          updatedFuelInfo = maybeUpdateFuelPriceFromExpense(payload, v);
+        }
         if (saveState()) {
           closeModal('expenseModal');
           renderAll();
-          showToast(id ? 'Catatan diperbarui.' : 'Catatan tersimpan.');
+          if (updatedFuelInfo) {
+            showToast((id ? 'Catatan diperbarui' : 'Catatan tersimpan') + ' · Harga ' + updatedFuelInfo.label + ' diperbarui ke ' + formatRp(updatedFuelInfo.price) + '/' + updatedFuelInfo.unit + '.');
+          } else {
+            showToast(id ? 'Catatan diperbarui.' : 'Catatan tersimpan.');
+          }
         }
       });
 
@@ -3892,68 +4078,275 @@
       });
       document.getElementById('searchTollContact').addEventListener('input', renderTollDirectory);
 
-      // ===== Fitur Kekinian v3: Budget Bulanan, Skor Kesehatan, Quick-Log BBM/EV & Car Wrapped =====
-      var FUEL_PRESETS = [
-        { key: 'pertalite', label: 'Pertalite', price: 10000, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertalite SPBU' },
-        { key: 'pertamax', label: 'Pertamax', price: 12950, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertamax SPBU' },
-        { key: 'turbo', label: 'Turbo', price: 14500, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertamax Turbo' },
-        { key: 'dexlite', label: 'Dexlite', price: 13800, unit: 'L', fuelType: 'Solar', title: 'Isi Dexlite SPBU' },
-        { key: 'spklu', label: 'SPKLU EV', price: 2466, unit: 'kWh', fuelType: 'Listrik', title: 'Isi Daya SPKLU' }
-      ];
+      // ===== Fitur Kekinian v3: Budget Bulanan, Skor Kesehatan, Quick-Log BBM/EV (Auto-Update Harga) & Car Wrapped =====
       var AMOUNT_PRESETS = [50000, 100000, 200000, 300000];
       var selectedFuelPresetKey = 'pertamax';
+
+      function getFuelPrice(preset) {
+        if (!preset) return 0;
+        var map = (state.fuelPrices && typeof state.fuelPrices === 'object') ? state.fuelPrices : {};
+        var minP = preset.fuelType === 'Listrik' ? 500 : 3000;
+        var maxP = preset.fuelType === 'Listrik' ? 20000 : 60000;
+        var override = Math.round(Number(map[preset.key]));
+        if (isFinite(override) && override >= minP && override <= maxP) {
+          return override;
+        }
+        return preset.price;
+      }
+
+      function getFuelPriceDate(key) {
+        var map = (state.fuelPriceDates && typeof state.fuelPriceDates === 'object') ? state.fuelPriceDates : {};
+        return map[key] || '';
+      }
+
+      function formatShortDate(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+        var parts = iso.split('-');
+        return parts[2] + '/' + parts[1] + '/' + parts[0].slice(2);
+      }
+
+      function detectFuelPresetKey(title, vehicle) {
+        var isEv = Boolean(vehicle && vehicle.fuel === 'Listrik');
+        var lower = String(title || '').toLowerCase();
+        for (var i = 0; i < FUEL_MATCH_ORDER.length; i++) {
+          var key = FUEL_MATCH_ORDER[i];
+          var preset = FUEL_PRESET_MAP[key];
+          if (!preset) continue;
+          if (isEv && preset.fuelType !== 'Listrik') continue;
+          if (!isEv && preset.fuelType === 'Listrik') continue;
+          for (var j = 0; j < preset.keywords.length; j++) {
+            if (lower.indexOf(preset.keywords[j]) !== -1) {
+              return key;
+            }
+          }
+        }
+        // Fallback to currently selected preset when matching fuel family
+        var selected = FUEL_PRESET_MAP[selectedFuelPresetKey];
+        if (selected && ((isEv && selected.fuelType === 'Listrik') || (!isEv && selected.fuelType !== 'Listrik'))) {
+          return selected.key;
+        }
+        if (isEv) return 'spklu';
+        if (vehicle && vehicle.fuel === 'Solar') return 'biosolar';
+        return 'pertamax';
+      }
+
+      function maybeUpdateFuelPriceFromExpense(payload, vehicle) {
+        if (!payload || payload.category !== 'BBM' || !payload.amount || !payload.liters) return null;
+        var key = detectFuelPresetKey(payload.title, vehicle);
+        var preset = FUEL_PRESET_MAP[key];
+        if (!preset) return null;
+        var unitPrice = Math.round(payload.amount / payload.liters);
+        var minP = preset.fuelType === 'Listrik' ? 500 : 3000;
+        var maxP = preset.fuelType === 'Listrik' ? 20000 : 60000;
+        if (!isFinite(unitPrice) || unitPrice < minP || unitPrice > maxP) return null;
+
+        if (!state.fuelPrices || typeof state.fuelPrices !== 'object') state.fuelPrices = {};
+        if (!state.fuelPriceDates || typeof state.fuelPriceDates !== 'object') state.fuelPriceDates = {};
+
+        var prevDate = state.fuelPriceDates[key] || '';
+        var expDate = sanitizeDate(payload.date, todayIso());
+        // Avoid overwriting a newer recorded price with an older backdated receipt
+        if (prevDate && expDate < prevDate) return null;
+
+        var prevPrice = getFuelPrice(preset);
+        state.fuelPrices[key] = unitPrice;
+        state.fuelPriceDates[key] = expDate;
+        selectedFuelPresetKey = key;
+
+        if (prevPrice !== unitPrice) {
+          return { key: key, label: preset.label, price: unitPrice, unit: preset.unit };
+        }
+        return null;
+      }
+
+      function getVisibleQuickPresets(vehicle) {
+        var fuel = vehicle ? vehicle.fuel : 'Bensin';
+        if (fuel === 'Listrik') {
+          return FUEL_PRESETS.filter(function(p) { return p.fuelType === 'Listrik'; });
+        }
+        if (fuel === 'Solar') {
+          return FUEL_PRESETS.filter(function(p) { return p.fuelType === 'Solar'; });
+        }
+        return FUEL_PRESETS.filter(function(p) {
+          return p.fuelType === 'Bensin' && (p.quick || p.key === selectedFuelPresetKey);
+        });
+      }
 
       function renderFuelPresets() {
         var typeWrap = document.getElementById('fuelTypePresets');
         var amtWrap = document.getElementById('fuelAmountPresets');
+        var metaEl = document.getElementById('fuelPriceMetaLabel');
         if (!typeWrap || !amtWrap) return;
         var v = getActiveVehicle();
-        var isEv = Boolean(v && v.fuel === 'Listrik');
-        var list = isEv
-          ? FUEL_PRESETS.filter(function(p) { return p.fuelType === 'Listrik'; })
-          : FUEL_PRESETS.filter(function(p) { return p.fuelType !== 'Listrik'; });
+        var list = getVisibleQuickPresets(v);
         if (!list.some(function(p) { return p.key === selectedFuelPresetKey; })) {
           selectedFuelPresetKey = list[0].key;
         }
         typeWrap.innerHTML = list.map(function(p) {
           var cls = p.key === selectedFuelPresetKey ? 'preset-pill active' : 'preset-pill';
-          return '<button type="button" class="' + cls + '" data-fuel-key="' + esc(p.key) + '">' + esc(p.label) + ' (~' + formatRp(p.price) + '/' + p.unit + ')</button>';
+          return '<button type="button" class="' + cls + '" data-fuel-key="' + esc(p.key) + '">' + esc(p.label) + ' (~' + formatRp(getFuelPrice(p)) + '/' + p.unit + ')</button>';
         }).join('');
         amtWrap.innerHTML = AMOUNT_PRESETS.map(function(amt) {
           return '<button type="button" class="preset-pill" data-fuel-amt="' + amt + '">+' + (amt / 1000) + 'rb</button>';
         }).join('');
+        if (metaEl) {
+          var curPreset = FUEL_PRESET_MAP[selectedFuelPresetKey];
+          var curDate = curPreset ? getFuelPriceDate(curPreset.key) : '';
+          if (curPreset && curDate) {
+            metaEl.textContent = curPreset.label + ': ' + formatRp(getFuelPrice(curPreset)) + '/' + curPreset.unit + ' (update ' + formatShortDate(curDate) + ') · acuan dasar Des 2026';
+          } else {
+            metaEl.textContent = 'Acuan resmi Des 2026 (DKI) · otomatis update dari catatan terakhir';
+          }
+        }
       }
+
+      function updateUnitPriceHint() {
+        var hintEl = document.getElementById('expUnitPriceHint');
+        if (!hintEl) return;
+        var isFuel = document.getElementById('expCategory').value === 'BBM';
+        var amt = Number(document.getElementById('expAmount').value) || 0;
+        var qty = Number(document.getElementById('expLiters').value) || 0;
+        if (!isFuel || amt <= 0 || qty <= 0) {
+          hintEl.classList.add('hidden');
+          hintEl.textContent = '';
+          return;
+        }
+        var v = getActiveVehicle();
+        var key = detectFuelPresetKey(document.getElementById('expTitle').value, v);
+        var preset = FUEL_PRESET_MAP[key];
+        if (!preset) {
+          hintEl.classList.add('hidden');
+          return;
+        }
+        var unitPrice = Math.round(amt / qty);
+        var minP = preset.fuelType === 'Listrik' ? 500 : 3000;
+        var maxP = preset.fuelType === 'Listrik' ? 20000 : 60000;
+        if (!isFinite(unitPrice) || unitPrice < minP || unitPrice > maxP) {
+          hintEl.textContent = 'Harga satuan: ' + formatRp(unitPrice) + '/' + preset.unit + ' (di luar rentang wajar — acuan tidak diubah)';
+          hintEl.classList.remove('hidden');
+          return;
+        }
+        var currentRef = getFuelPrice(preset);
+        if (unitPrice !== currentRef) {
+          hintEl.textContent = 'Harga satuan: ' + formatRp(unitPrice) + '/' + preset.unit + ' · akan memperbarui acuan ' + preset.label + ' saat disimpan';
+        } else {
+          hintEl.textContent = 'Harga satuan: ' + formatRp(unitPrice) + '/' + preset.unit + ' · sesuai acuan ' + preset.label;
+        }
+        hintEl.classList.remove('hidden');
+      }
+
+      function renderFuelPriceModalList() {
+        var wrap = document.getElementById('fuelPriceFormList');
+        if (!wrap) return;
+        var groups = [
+          { type: 'Bensin', title: 'Bensin (per Liter)' },
+          { type: 'Solar', title: 'Diesel / Solar (per Liter)' },
+          { type: 'Listrik', title: 'Listrik / EV (per kWh)' }
+        ];
+        wrap.innerHTML = groups.map(function(g) {
+          var items = FUEL_PRESETS.filter(function(p) { return p.fuelType === g.type; });
+          var rows = items.map(function(p) {
+            var cur = getFuelPrice(p);
+            var d = getFuelPriceDate(p.key);
+            var badge = d ? 'Update ' + formatShortDate(d) : 'Acuan Des 2026 (' + formatRp(p.price) + ')';
+            return '<div class="fuel-price-row">' +
+              '<div class="fuel-price-info">' +
+                '<div class="fuel-price-name">' + esc(p.fullName) + '</div>' +
+                '<div class="fuel-price-sub">' + esc(badge) + '</div>' +
+              '</div>' +
+              '<div class="fuel-price-input-wrap">' +
+                '<input class="field-input tabular fuel-price-input" type="number" min="' + (p.fuelType === 'Listrik' ? 500 : 3000) + '" max="' + (p.fuelType === 'Listrik' ? 20000 : 60000) + '" step="1" data-fuel-price-input="' + esc(p.key) + '" value="' + cur + '" required>' +
+                '<span style="font-size:11px;color:var(--text-muted);width:26px;">/' + esc(p.unit) + '</span>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+          return '<div class="fuel-price-group-title">' + esc(g.title) + '</div>' + rows;
+        }).join('');
+      }
+
+      window.openFuelPriceModal = function() {
+        renderFuelPriceModalList();
+        openModal('fuelPriceModal');
+      };
+
+      document.getElementById('openFuelPriceModalBtn').addEventListener('click', window.openFuelPriceModal);
+
+      document.getElementById('fuelPriceForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        if (!state.fuelPrices || typeof state.fuelPrices !== 'object') state.fuelPrices = {};
+        if (!state.fuelPriceDates || typeof state.fuelPriceDates !== 'object') state.fuelPriceDates = {};
+        var inputs = document.querySelectorAll('#fuelPriceFormList input[data-fuel-price-input]');
+        var today = todayIso();
+        var changedCount = 0;
+        for (var i = 0; i < inputs.length; i++) {
+          var key = inputs[i].getAttribute('data-fuel-price-input');
+          var preset = FUEL_PRESET_MAP[key];
+          if (!preset) continue;
+          var minP = preset.fuelType === 'Listrik' ? 500 : 3000;
+          var maxP = preset.fuelType === 'Listrik' ? 20000 : 60000;
+          var val = Math.round(Number(inputs[i].value));
+          if (!isFinite(val) || val < minP || val > maxP) continue;
+          if (val !== getFuelPrice(preset)) {
+            state.fuelPrices[key] = val;
+            state.fuelPriceDates[key] = today;
+            changedCount++;
+          }
+        }
+        saveState(true);
+        closeModal('fuelPriceModal');
+        renderFuelPresets();
+        updateUnitPriceHint();
+        showToast(changedCount > 0 ? changedCount + ' harga BBM/EV diperbarui.' : 'Harga BBM/EV disimpan.');
+      });
+
+      document.getElementById('resetFuelPricesBtn').addEventListener('click', function() {
+        state.fuelPrices = {};
+        state.fuelPriceDates = {};
+        saveState(true);
+        renderFuelPriceModalList();
+        renderFuelPresets();
+        updateUnitPriceHint();
+        showToast('Harga direset ke acuan resmi Des 2026.');
+      });
 
       document.getElementById('fuelTypePresets').addEventListener('click', function(ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-fuel-key]') : null;
         if (!btn) return;
         selectedFuelPresetKey = btn.getAttribute('data-fuel-key');
-        var preset = FUEL_PRESETS.find(function(p) { return p.key === selectedFuelPresetKey; });
+        var preset = FUEL_PRESET_MAP[selectedFuelPresetKey];
         if (preset) {
+          var price = getFuelPrice(preset);
           if (!document.getElementById('expTitle').value.trim()) {
             document.getElementById('expTitle').value = preset.title;
           }
           var curAmt = Number(document.getElementById('expAmount').value) || 0;
-          if (curAmt > 0) {
-            document.getElementById('expLiters').value = (curAmt / preset.price).toFixed(2);
+          if (curAmt > 0 && price > 0) {
+            document.getElementById('expLiters').value = (curAmt / price).toFixed(2);
           }
         }
         renderFuelPresets();
+        updateUnitPriceHint();
       });
 
       document.getElementById('fuelAmountPresets').addEventListener('click', function(ev) {
         var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-fuel-amt]') : null;
         if (!btn) return;
         var amt = Number(btn.getAttribute('data-fuel-amt')) || 0;
-        var preset = FUEL_PRESETS.find(function(p) { return p.key === selectedFuelPresetKey; }) || FUEL_PRESETS[1];
+        var preset = FUEL_PRESET_MAP[selectedFuelPresetKey] || FUEL_PRESET_MAP.pertamax;
+        var price = getFuelPrice(preset);
         document.getElementById('expAmount').value = amt;
         if (!document.getElementById('expTitle').value.trim()) {
           document.getElementById('expTitle').value = preset.title;
         }
-        if (preset.price > 0) {
-          document.getElementById('expLiters').value = (amt / preset.price).toFixed(2);
+        if (price > 0) {
+          document.getElementById('expLiters').value = (amt / price).toFixed(2);
         }
+        updateUnitPriceHint();
       });
+
+      document.getElementById('expAmount').addEventListener('input', updateUnitPriceHint);
+      document.getElementById('expLiters').addEventListener('input', updateUnitPriceHint);
+      document.getElementById('expTitle').addEventListener('input', updateUnitPriceHint);
 
       function renderBudgetCard(vehicle, monthTotal) {
         if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
@@ -4220,8 +4613,12 @@
             if (e.id && e.photo) photoById[e.id] = e.photo;
           });
           var localBudgets = (state.budgets && typeof state.budgets === 'object') ? state.budgets : {};
+          var localFuelPrices = (state.fuelPrices && typeof state.fuelPrices === 'object') ? state.fuelPrices : {};
+          var localFuelPriceDates = (state.fuelPriceDates && typeof state.fuelPriceDates === 'object') ? state.fuelPriceDates : {};
           var merged = sanitizeImportedState(nextRaw);
           merged.budgets = Object.assign({}, localBudgets, merged.budgets || {});
+          merged.fuelPrices = Object.assign({}, localFuelPrices, merged.fuelPrices || {});
+          merged.fuelPriceDates = Object.assign({}, localFuelPriceDates, merged.fuelPriceDates || {});
           merged.expenses.forEach(function(e) {
             if (!e.photo && photoById[e.id]) e.photo = photoById[e.id];
           });
