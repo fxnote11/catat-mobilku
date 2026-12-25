@@ -1812,10 +1812,10 @@
       </div>
 
       <div class="card" style="text-align:center;">
-        <div style="font-weight:700;">Catat Mobilku v3.2.1</div>
+        <div style="font-weight:700;">Catat Mobilku v3.2.2</div>
         <div style="font-size:12px;color:var(--text-muted);margin:2px 0 12px;">Portal Sinkronisasi Cloud · Gunakan APK untuk pemakaian normal</div>
         <div class="btn-row">
-          <a class="btn btn-primary btn-sm" href="https://github.com/fxnote11/catat-mobilku/actions/workflows/build-apk.yml" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
+          <a class="btn btn-primary btn-sm" href="https://github.com/fxnote11/catat-mobilku/releases/latest" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
           <a class="btn btn-secondary btn-sm" href="?full=1" style="text-decoration:none;">Preview Penuh (Web)</a>
         </div>
       </div>
@@ -2162,11 +2162,11 @@
         </div>
 
         <div class="card" style="text-align:center;" id="appUpdateCard">
-          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.2.1</div>
+          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.2.2</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal &amp; sinkron cloud</div>
           <div class="btn-row" style="margin-top:12px;">
             <button class="btn btn-primary btn-sm" type="button" id="checkUpdateBtn">Cek Update</button>
-            <a class="btn btn-secondary btn-sm" id="downloadLatestApkLink" href="https://github.com/fxnote11/catat-mobilku/actions/workflows/build-apk.yml" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
+            <a class="btn btn-secondary btn-sm" id="downloadLatestApkLink" href="https://github.com/fxnote11/catat-mobilku/releases/latest" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
           </div>
           <div id="updateStatusText" style="font-size:12px;color:var(--text-muted);margin-top:8px;" role="status" aria-live="polite"></div>
           <button class="btn btn-primary btn-sm btn-block hidden" type="button" id="applyUpdateBtn" style="margin-top:8px;">Muat Ulang ke Versi Terbaru</button>
@@ -5629,8 +5629,8 @@
       });
 
       // ===== Cek Update (same-origin sw.js check + Service Worker update + tautan APK terbaru) =====
-      var APP_VERSION = 'v3.2.1';
-      var EXPECTED_SW_CACHE = 'catat-mobilku-v10';
+      var APP_VERSION = 'v3.2.2';
+      var EXPECTED_SW_CACHE = 'catat-mobilku-v11';
       var swRegistrationRef = null;
       var checkUpdateBtn = document.getElementById('checkUpdateBtn');
       var applyUpdateBtn = document.getElementById('applyUpdateBtn');
