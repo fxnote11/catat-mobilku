@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M16 40h32l-3-13-4-9H23l-4 9-3 13z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='40' r='4.5' fill='%23fff'/%3E%3Ccircle cx='42' cy='40' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com wss://*.firebaseio.com; frame-src https://catat-mobilku-2026.firebaseapp.com https://accounts.google.com; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://googleusercontent.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com wss://*.firebaseio.com; frame-src https://catat-mobilku-2026.firebaseapp.com https://accounts.google.com; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none';">
   <title>Catat Mobilku</title>
   <style>
     :root {
@@ -1791,32 +1791,34 @@
     <section id="syncPortalView" aria-label="Portal Sinkronisasi Cloud">
       <div class="card">
         <div class="sync-summary-pill" id="syncPortalSummary">Portal Sinkronisasi Cloud</div>
-        <div style="font-size:13px;color:var(--text-secondary);">
-          Halaman web ini <strong>khusus untuk Login Google &amp; sinkronisasi riwayat</strong>. Pemakaian harian (online maupun offline) dilakukan langsung melalui aplikasi <strong>APK Catat Mobilku</strong>.
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">
+          Masuk dengan akun Google agar setiap penambahan, perubahan, atau penghapusan catatan <strong>otomatis tersimpan ke akun</strong> dan tetap sinkron saat berpindah perangkat.
         </div>
+        <a class="btn btn-primary btn-sm btn-block" href="?full=1" style="text-decoration:none;">Buka Aplikasi Penuh (Auto-Sync Google)</a>
       </div>
 
       <div id="syncPortalAuthSlot"></div>
 
       <div class="card">
-        <h3 class="section-title" style="margin:0 0 8px;">Transfer Data APK ↔ Cloud</h3>
+        <h3 class="section-title" style="margin:0 0 8px;">Transfer Data APK Offline ↔ Cloud</h3>
         <div class="btn-row" style="margin-bottom:8px;">
           <button class="btn btn-primary btn-sm" type="button" id="syncPortalExportBtn">Unduh File Sinkron (.json)</button>
           <button class="btn btn-secondary btn-sm" type="button" id="syncPortalImportBtn">Impor Backup APK → Cloud</button>
         </div>
         <ol class="sync-steps">
+          <li><strong>Otomatis lintas perangkat:</strong> ketuk <strong>Buka Aplikasi Penuh (Auto-Sync Google)</strong> lalu tambahkan ke layar utama HP — setiap tambah/hapus langsung tersimpan ke akun Google.</li>
           <li><strong>Dari APK ke Cloud:</strong> di APK buka <em>Setelan → Ekspor untuk Cloud</em>, lalu di sini ketuk <strong>Impor Backup APK → Cloud</strong>.</li>
           <li><strong>Dari Cloud ke APK:</strong> setelah Login Google &amp; data termuat, ketuk <strong>Unduh File Sinkron (.json)</strong>, lalu di APK buka <em>Setelan → Impor Hasil Sinkron</em>.</li>
-          <li>Foto nota, Barcode Pertamina, budget, &amp; harga BBM di APK tetap aman dan tidak terhapus.</li>
+          <li>Foto nota, Barcode Pertamina, budget, &amp; harga BBM lokal tetap aman dan tidak terhapus.</li>
         </ol>
       </div>
 
       <div class="card" style="text-align:center;">
-        <div style="font-weight:700;">Catat Mobilku v3.2.2</div>
-        <div style="font-size:12px;color:var(--text-muted);margin:2px 0 12px;">Portal Sinkronisasi Cloud · Gunakan APK untuk pemakaian normal</div>
+        <div style="font-weight:700;">Catat Mobilku v3.3.0</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:2px 0 12px;">Auto-Sync Cloud Firestore · APK &amp; Web Terhubung</div>
         <div class="btn-row">
           <a class="btn btn-primary btn-sm" href="https://github.com/fxnote11/catat-mobilku/releases/latest" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
-          <a class="btn btn-secondary btn-sm" href="?full=1" style="text-decoration:none;">Preview Penuh (Web)</a>
+          <a class="btn btn-secondary btn-sm" href="?full=1" style="text-decoration:none;">Buka Web App</a>
         </div>
       </div>
     </section>
@@ -2133,7 +2135,10 @@
           </div>
           <div id="cloudSignedInBox" class="hidden">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-              <img id="cloudUserAvatar" src="" alt="Foto profil" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--border);display:none;">
+              <div style="position:relative;width:40px;height:40px;flex-shrink:0;">
+                <img id="cloudUserAvatar" src="" alt="Foto profil" referrerpolicy="no-referrer" decoding="async" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--border);display:none;">
+                <div id="cloudUserAvatarFallback" aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:var(--primary);color:var(--accent-ink);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;letter-spacing:0.03em;">G</div>
+              </div>
               <div style="min-width:0;flex:1;">
                 <div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="cloudUserName">-</div>
                 <div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="cloudUserEmail">-</div>
@@ -2162,7 +2167,7 @@
         </div>
 
         <div class="card" style="text-align:center;" id="appUpdateCard">
-          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.2.2</div>
+          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.3.0</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal &amp; sinkron cloud</div>
           <div class="btn-row" style="margin-top:12px;">
             <button class="btn btn-primary btn-sm" type="button" id="checkUpdateBtn">Cek Update</button>
@@ -2812,7 +2817,8 @@
               plate: 'B 1234 CM',
               year: 2022,
               odometer: 42850,
-              fuel: 'Bensin'
+              fuel: 'Bensin',
+              isDemo: true
             }
           ],
           expenses: [
@@ -2826,7 +2832,8 @@
               odometer: 42850,
               liters: 20.0,
               note: 'Isi penuh perjalanan kerja',
-              photo: null
+              photo: null,
+              isDemo: true
             },
             {
               id: 'exp_demo_2',
@@ -2838,7 +2845,8 @@
               odometer: 42610,
               liters: null,
               note: 'Saldo kartu tol dalam kota',
-              photo: null
+              photo: null,
+              isDemo: true
             },
             {
               id: 'exp_demo_3',
@@ -2850,7 +2858,8 @@
               odometer: 42530,
               liters: 18.0,
               note: '',
-              photo: null
+              photo: null,
+              isDemo: true
             },
             {
               id: 'exp_demo_4',
@@ -2862,7 +2871,8 @@
               odometer: 40000,
               liters: null,
               note: 'Oli 0W-20 full synthetic',
-              photo: null
+              photo: null,
+              isDemo: true
             },
             {
               id: 'exp_demo_5',
@@ -2874,7 +2884,8 @@
               odometer: 40000,
               liters: null,
               note: 'Cek rem, tune-up, spooring & balancing',
-              photo: null
+              photo: null,
+              isDemo: true
             }
           ],
           reminders: [
@@ -2886,7 +2897,8 @@
               dueDate: addDaysIso(25),
               dueOdo: 45000,
               note: 'Gunakan oli 0W-20 & cek filter udara',
-              done: false
+              done: false,
+              isDemo: true
             },
             {
               id: 'rem_demo_2',
@@ -2896,7 +2908,8 @@
               dueDate: addDaysIso(12),
               dueOdo: null,
               note: 'Siapkan STNK asli, KTP & BPKB',
-              done: false
+              done: false,
+              isDemo: true
             },
             {
               id: 'rem_demo_3',
@@ -2906,7 +2919,8 @@
               dueDate: curYear + '-12-31',
               dueOdo: 50000,
               note: 'Booking bengkel resmi 3 hari sebelumnya',
-              done: false
+              done: false,
+              isDemo: true
             }
           ],
           contacts: [
@@ -2936,7 +2950,7 @@
         var vehicles = vehiclesIn
           .filter(function(v) { return v && typeof v === 'object'; })
           .map(function(v) {
-            return {
+            var item = {
               id: sanitizeId(v.id, 'veh'),
               name: safeText(v.name, 80, false) || 'Mobil',
               plate: safeText(v.plate, 20, false).toUpperCase() || '-',
@@ -2944,6 +2958,9 @@
               odometer: Math.round(safeNumber(v.odometer, 0, 10000000)),
               fuel: allowedFuels.indexOf(v.fuel) !== -1 ? v.fuel : 'Bensin'
             };
+            if (typeof v.updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(v.updatedAt)) item.updatedAt = v.updatedAt.slice(0, 40);
+            if (v.isDemo === true) item.isDemo = true;
+            return item;
           });
 
         var validVehicleIds = {};
@@ -2955,7 +2972,7 @@
           .map(function(e) {
             var cat = allowedCategories.indexOf(e.category) !== -1 ? e.category : 'Lainnya';
             var vId = (e.vehicleId && validVehicleIds[e.vehicleId]) ? e.vehicleId : fallbackVehId;
-            return {
+            var item = {
               id: sanitizeId(e.id, 'exp'),
               vehicleId: vId,
               date: sanitizeDate(e.date, todayIso()),
@@ -2967,6 +2984,9 @@
               note: safeText(e.note, 1000, true),
               photo: sanitizeImageDataUrl(e.photo)
             };
+            if (typeof e.updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(e.updatedAt)) item.updatedAt = e.updatedAt.slice(0, 40);
+            if (e.isDemo === true) item.isDemo = true;
+            return item;
           })
           .filter(function(e) { return Boolean(e.vehicleId); });
 
@@ -2975,7 +2995,7 @@
           .map(function(r) {
             var cat = allowedCategories.indexOf(r.category) !== -1 ? r.category : 'Lainnya';
             var vId = (r.vehicleId && validVehicleIds[r.vehicleId]) ? r.vehicleId : fallbackVehId;
-            return {
+            var item = {
               id: sanitizeId(r.id, 'rem'),
               vehicleId: vId,
               title: safeText(r.title, 120, false) || 'Pengingat',
@@ -2985,6 +3005,9 @@
               note: safeText(r.note, 500, true),
               done: Boolean(r.done)
             };
+            if (typeof r.updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(r.updatedAt)) item.updatedAt = r.updatedAt.slice(0, 40);
+            if (r.isDemo === true) item.isDemo = true;
+            return item;
           })
           .filter(function(r) { return Boolean(r.vehicleId); });
 
@@ -2992,13 +3015,15 @@
           ? contactsIn
               .filter(function(c) { return c && typeof c === 'object'; })
               .map(function(c) {
-                return {
+                var item = {
                   id: sanitizeId(c.id, 'con'),
                   name: safeText(c.name, 80, false) || 'Kontak',
                   phone: String(c.phone || '').replace(/[^0-9+*# -]/g, '').trim().slice(0, 30),
                   role: safeText(c.role, 80, false),
                   preset: Boolean(c.preset)
                 };
+                if (typeof c.updatedAt === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(c.updatedAt)) item.updatedAt = c.updatedAt.slice(0, 40);
+                return item;
               })
               .filter(function(c) { return Boolean(c.phone); })
           : defaultState().contacts;
@@ -3124,12 +3149,107 @@
         dirtyTabs.pengaturan = true;
       }
 
+      var TOMBSTONE_KEY = 'cm_deleted_records_v1';
+      var PENDING_PUSH_KEY = 'cm_pending_cloud_push_v1';
+      var USER_MODIFIED_KEY = 'cm_user_modified_v1';
+      var SYNC_COLLS = ['vehicles', 'expenses', 'reminders', 'contacts'];
+
+      function nowIsoTs() {
+        return new Date().toISOString();
+      }
+
+      function markUserModified() {
+        try { localStorage.setItem(USER_MODIFIED_KEY, '1'); } catch (e) {}
+      }
+
+      function hasUserModified() {
+        try { return localStorage.getItem(USER_MODIFIED_KEY) === '1'; } catch (e) { return false; }
+      }
+
+      function markPendingPush() {
+        try { localStorage.setItem(PENDING_PUSH_KEY, '1'); } catch (e) {}
+      }
+
+      function clearPendingPush() {
+        try { localStorage.removeItem(PENDING_PUSH_KEY); } catch (e) {}
+      }
+
+      function hasPendingPush() {
+        try { return localStorage.getItem(PENDING_PUSH_KEY) === '1'; } catch (e) { return false; }
+      }
+
+      function readTombstones() {
+        var empty = { vehicles: {}, expenses: {}, reminders: {}, contacts: {} };
+        try {
+          var raw = localStorage.getItem(TOMBSTONE_KEY);
+          if (!raw) return empty;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return empty;
+          SYNC_COLLS.forEach(function(coll) {
+            if (parsed[coll] && typeof parsed[coll] === 'object' && !Array.isArray(parsed[coll])) {
+              Object.keys(parsed[coll]).forEach(function(id) {
+                var ts = parsed[coll][id];
+                if (/^[a-zA-Z0-9_-]{1,64}$/.test(id) && typeof ts === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(ts)) {
+                  empty[coll][id] = ts.slice(0, 40);
+                }
+              });
+            }
+          });
+        } catch (e) {}
+        return empty;
+      }
+
+      function writeTombstones(map) {
+        try {
+          var cutoff = Date.now() - 90 * 86400000;
+          var pruned = { vehicles: {}, expenses: {}, reminders: {}, contacts: {} };
+          SYNC_COLLS.forEach(function(coll) {
+            var src = map && map[coll] ? map[coll] : {};
+            var entries = Object.keys(src).map(function(id) {
+              return { id: id, ts: src[id] };
+            }).filter(function(item) {
+              var ms = Date.parse(item.ts);
+              return isFinite(ms) && ms >= cutoff;
+            }).sort(function(a, b) {
+              return b.ts.localeCompare(a.ts);
+            }).slice(0, 500);
+            entries.forEach(function(item) {
+              pruned[coll][item.id] = item.ts;
+            });
+          });
+          localStorage.setItem(TOMBSTONE_KEY, JSON.stringify(pruned));
+        } catch (e) {}
+      }
+
+      function recordTombstone(coll, id) {
+        if (SYNC_COLLS.indexOf(coll) === -1 || !id) return;
+        var map = readTombstones();
+        map[coll][String(id)] = nowIsoTs();
+        writeTombstones(map);
+      }
+
+      function clearTombstone(coll, id) {
+        if (SYNC_COLLS.indexOf(coll) === -1 || !id) return;
+        var map = readTombstones();
+        if (Object.prototype.hasOwnProperty.call(map[coll], String(id))) {
+          delete map[coll][String(id)];
+          writeTombstones(map);
+        }
+      }
+
+      function clearAllTombstones() {
+        try { localStorage.removeItem(TOMBSTONE_KEY); } catch (e) {}
+      }
+
       function saveState(skipCloud) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           renderCacheVersion++;
-          if (!skipCloud && typeof window.__cmScheduleCloudSync === 'function') {
-            window.__cmScheduleCloudSync();
+          if (!skipCloud) {
+            markPendingPush();
+            if (typeof window.__cmScheduleCloudSync === 'function') {
+              window.__cmScheduleCloudSync();
+            }
           }
           return true;
         } catch (e) {
@@ -3807,6 +3927,8 @@
 
       window.deleteExpense = function(id) {
         if (!confirm('Hapus catatan ini?')) return;
+        markUserModified();
+        recordTombstone('expenses', id);
         state.expenses = state.expenses.filter(function(x) { return x.id !== id; });
         saveState();
         renderAll();
@@ -3953,8 +4075,11 @@
           odometer: odoVal ? Number(odoVal) : null,
           liters: (category === 'BBM' && litersVal) ? Number(litersVal) : null,
           note: document.getElementById('expNote').value.trim(),
-          photo: pendingPhotoData || null
+          photo: pendingPhotoData || null,
+          updatedAt: nowIsoTs()
         };
+        markUserModified();
+        clearTombstone('expenses', payload.id);
         if (id) {
           var idx = state.expenses.findIndex(function(x) { return x.id === id; });
           if (idx !== -1) state.expenses[idx] = payload;
@@ -3963,6 +4088,8 @@
         }
         if (payload.odometer && payload.odometer > (Number(v.odometer) || 0)) {
           v.odometer = payload.odometer;
+          v.updatedAt = nowIsoTs();
+          delete v.isDemo;
         }
         var updatedFuelInfo = null;
         if (payload.category === 'BBM' && payload.amount > 0 && payload.liters > 0 && typeof maybeUpdateFuelPriceFromExpense === 'function') {
@@ -4013,6 +4140,9 @@
         var r = state.reminders.find(function(x) { return x.id === id; });
         if (!r) return;
         r.done = !r.done;
+        r.updatedAt = nowIsoTs();
+        delete r.isDemo;
+        markUserModified();
         saveState();
         renderAll();
         showToast(r.done ? 'Pengingat ditandai selesai.' : 'Pengingat diaktifkan kembali.');
@@ -4020,6 +4150,8 @@
 
       window.deleteReminder = function(id) {
         if (!confirm('Hapus pengingat ini?')) return;
+        markUserModified();
+        recordTombstone('reminders', id);
         state.reminders = state.reminders.filter(function(x) { return x.id !== id; });
         saveState();
         renderAll();
@@ -4041,8 +4173,11 @@
           dueDate: document.getElementById('remDueDate').value || '',
           dueOdo: dueOdo ? Number(dueOdo) : null,
           note: document.getElementById('remNote').value.trim(),
-          done: existing ? Boolean(existing.done) : false
+          done: existing ? Boolean(existing.done) : false,
+          updatedAt: nowIsoTs()
         };
+        markUserModified();
+        clearTombstone('reminders', payload.id);
         if (id) {
           var idx = state.reminders.findIndex(function(x) { return x.id === id; });
           if (idx !== -1) state.reminders[idx] = payload;
@@ -4155,6 +4290,13 @@
           return;
         }
         if (!confirm('Hapus mobil beserta seluruh catatannya?')) return;
+        markUserModified();
+        var tombstones = readTombstones();
+        var ts = nowIsoTs();
+        tombstones.vehicles[String(id)] = ts;
+        state.expenses.forEach(function(x) { if (x.vehicleId === id) tombstones.expenses[String(x.id)] = ts; });
+        state.reminders.forEach(function(x) { if (x.vehicleId === id) tombstones.reminders[String(x.id)] = ts; });
+        writeTombstones(tombstones);
         state.vehicles = state.vehicles.filter(function(x) { return x.id !== id; });
         state.expenses = state.expenses.filter(function(x) { return x.vehicleId !== id; });
         state.reminders = state.reminders.filter(function(x) { return x.vehicleId !== id; });
@@ -4175,8 +4317,11 @@
           plate: document.getElementById('vehPlate').value.trim().toUpperCase(),
           year: Number(document.getElementById('vehYear').value) || null,
           odometer: Math.max(0, Number(document.getElementById('vehOdo').value) || 0),
-          fuel: document.getElementById('vehFuel').value
+          fuel: document.getElementById('vehFuel').value,
+          updatedAt: nowIsoTs()
         };
+        markUserModified();
+        clearTombstone('vehicles', payload.id);
         if (id) {
           var idx = state.vehicles.findIndex(function(x) { return x.id === id; });
           if (idx !== -1) state.vehicles[idx] = payload;
@@ -4203,6 +4348,9 @@
         var v = getActiveVehicle();
         if (!v) return;
         v.odometer = Math.max(0, Number(document.getElementById('quickOdoInput').value) || 0);
+        v.updatedAt = nowIsoTs();
+        delete v.isDemo;
+        markUserModified();
         saveState();
         closeModal('odoModal');
         renderAll();
@@ -4218,6 +4366,8 @@
       };
 
       window.deleteContact = function(id) {
+        markUserModified();
+        recordTombstone('contacts', id);
         state.contacts = state.contacts.filter(function(x) { return x.id !== id; });
         saveState();
         renderSettingsTab();
@@ -4226,12 +4376,16 @@
 
       document.getElementById('contactForm').addEventListener('submit', function(ev) {
         ev.preventDefault();
+        var cid = uid('con');
+        markUserModified();
+        clearTombstone('contacts', cid);
         state.contacts.push({
-          id: uid('con'),
+          id: cid,
           name: document.getElementById('conName').value.trim(),
           phone: document.getElementById('conPhone').value.trim(),
           role: document.getElementById('conRole').value.trim(),
-          preset: false
+          preset: false,
+          updatedAt: nowIsoTs()
         });
         saveState();
         closeModal('contactModal');
@@ -4379,17 +4533,52 @@
             var mergedNewCount = 0;
             var keptLocalCount = 0;
 
+            function pickNewer(loc, inc, extraFn) {
+              var locTs = loc && loc.updatedAt ? String(loc.updatedAt) : '';
+              var incTs = inc && inc.updatedAt ? String(inc.updatedAt) : '';
+              var chosen;
+              if (locTs && (!incTs || locTs > incTs)) {
+                chosen = Object.assign({}, inc, loc);
+              } else {
+                chosen = Object.assign({}, loc, inc);
+              }
+              if (!loc.isDemo || !inc.isDemo) delete chosen.isDemo;
+              if (extraFn) chosen = extraFn(loc, inc, chosen);
+              return chosen;
+            }
+
             if (mode === 'merge') {
-              var mVeh = mergeRecordsById(state.vehicles, sanitized.vehicles, function(loc, inc) {
-                var merged = Object.assign({}, loc, inc);
-                if ((Number(loc.odometer) || 0) > (Number(inc.odometer) || 0)) merged.odometer = loc.odometer;
-                return merged;
+              var localAllDemo = !hasUserModified() &&
+                (state.vehicles || []).every(function(v) { return v && v.isDemo; }) &&
+                (state.expenses || []).every(function(e) { return e && e.isDemo; }) &&
+                (state.reminders || []).every(function(r) { return r && r.isDemo; }) &&
+                localCustomContacts.length === 0;
+              var incomingHasReal = sanitized.vehicles.some(function(v) { return v && !v.isDemo; }) ||
+                sanitized.expenses.some(function(e) { return e && !e.isDemo; }) ||
+                sanitized.reminders.some(function(r) { return r && !r.isDemo; }) ||
+                incomingCustomContacts.length > 0;
+              var baseVehicles = (localAllDemo && incomingHasReal) ? [] : state.vehicles;
+              var baseExpenses = (localAllDemo && incomingHasReal) ? [] : state.expenses;
+              var baseReminders = (localAllDemo && incomingHasReal) ? [] : state.reminders;
+
+              var mVeh = mergeRecordsById(baseVehicles, sanitized.vehicles, function(loc, inc) {
+                return pickNewer(loc, inc, function(l, i, merged) {
+                  if ((Number(l.odometer) || 0) > (Number(i.odometer) || 0)) merged.odometer = l.odometer;
+                  return merged;
+                });
               });
-              var mExp = mergeRecordsById(state.expenses, sanitized.expenses, function(loc, inc) {
-                return Object.assign({}, inc, { photo: inc.photo || loc.photo || null });
+              var mExp = mergeRecordsById(baseExpenses, sanitized.expenses, function(loc, inc) {
+                return pickNewer(loc, inc, function(l, i, merged) {
+                  merged.photo = i.photo || l.photo || null;
+                  return merged;
+                });
               });
-              var mRem = mergeRecordsById(state.reminders, sanitized.reminders);
-              var mCon = mergeRecordsById(localCustomContacts, incomingCustomContacts);
+              var mRem = mergeRecordsById(baseReminders, sanitized.reminders, function(loc, inc) {
+                return pickNewer(loc, inc);
+              });
+              var mCon = mergeRecordsById(localCustomContacts, incomingCustomContacts, function(loc, inc) {
+                return pickNewer(loc, inc);
+              });
               mergedNewCount = mVeh.addedNew + mExp.addedNew + mRem.addedNew + mCon.addedNew;
               keptLocalCount = mVeh.keptLocalOnly + mExp.keptLocalOnly + mRem.keptLocalOnly + mCon.keptLocalOnly;
 
@@ -4423,16 +4612,28 @@
               nextState = sanitized;
             }
 
+            // Clear tombstones for records explicitly imported back by the user
+            var tomb = readTombstones();
+            sanitized.vehicles.forEach(function(x) { delete tomb.vehicles[x.id]; });
+            sanitized.expenses.forEach(function(x) { delete tomb.expenses[x.id]; });
+            sanitized.reminders.forEach(function(x) { delete tomb.reminders[x.id]; });
+            incomingCustomContacts.forEach(function(x) { delete tomb.contacts[x.id]; });
+            writeTombstones(tomb);
+            markUserModified();
+
             state = nextState;
             applyTheme(state.theme || 'light');
             if (saveState()) {
               renderAll();
               if (typeof updateSyncPortalSummary === 'function') updateSyncPortalSummary();
-              if (document.body.classList.contains('sync-only-mode')) {
-                var signedIn = typeof window.__cmIsCloudSignedIn === 'function' && window.__cmIsCloudSignedIn();
-                showToast(signedIn
-                  ? 'Backup APK digabung (' + mergedNewCount + ' baru)! Menyinkronkan ke Cloud...'
-                  : 'Backup APK dimuat (' + mergedNewCount + ' baru)! Login Google untuk mengunggah ke Cloud.');
+              var signedInNow = typeof window.__cmIsCloudSignedIn === 'function' && window.__cmIsCloudSignedIn();
+              if (signedInNow && typeof window.__cmPushNow === 'function') {
+                showToast(mode === 'merge'
+                  ? 'Data digabung (' + mergedNewCount + ' baru)! Menyimpan otomatis ke Cloud...'
+                  : 'Backup dipulihkan! Menyimpan otomatis ke Cloud...');
+                window.__cmPushNow(false);
+              } else if (document.body.classList.contains('sync-only-mode')) {
+                showToast('Backup APK dimuat (' + mergedNewCount + ' baru)! Login Google untuk mengunggah ke Cloud.');
               } else if (mode === 'merge') {
                 showToast('Sinkron digabung: ' + mergedNewCount + ' data baru masuk, ' + keptLocalCount + ' data lokal tetap aman!');
               } else {
@@ -4448,12 +4649,16 @@
       });
 
       window.resetAllData = function() {
-        if (!confirm('Hapus semua data dan kembalikan ke contoh awal?')) return;
+        if (!confirm('Reset data lokal di perangkat ini ke contoh awal? (Riwayat di akun Google Cloud tidak akan dihapus.)')) return;
+        clearAllTombstones();
+        clearPendingPush();
+        try { localStorage.removeItem(USER_MODIFIED_KEY); } catch (e) {}
         state = defaultState();
         applyTheme(state.theme);
-        saveState();
+        saveState(true);
         renderAll();
-        showToast('Data direset ke awal.');
+        if (typeof updateSyncPortalSummary === 'function') updateSyncPortalSummary();
+        showToast('Data lokal direset ke awal. Data di Cloud tetap aman.');
       };
 
       // Delegated listener for dynamic record actions (prevents inline JS attribute injection)
@@ -4557,7 +4762,7 @@
         function next() {
           if (idx >= targets.length) {
             btn.disabled = false;
-            saveState();
+            saveState(true);
             renderPhotoGalleryModal();
             renderAll();
             showToast(done > 0 ? done + ' foto dikompres (hemat ' + formatKb(savedBytes) + ')!' : 'Foto sudah optimal.');
@@ -5580,7 +5785,15 @@
         sanitizeId: sanitizeId,
         sanitizeDate: sanitizeDate,
         safeText: safeText,
-        safeNumber: safeNumber
+        safeNumber: safeNumber,
+        readTombstones: readTombstones,
+        writeTombstones: writeTombstones,
+        clearTombstone: clearTombstone,
+        hasPendingPush: hasPendingPush,
+        markPendingPush: markPendingPush,
+        clearPendingPush: clearPendingPush,
+        hasUserModified: hasUserModified,
+        markUserModified: markUserModified
       };
 
       // ===== Portal Sinkronisasi Web (web khusus sinkron; APK selalu menampilkan aplikasi penuh) =====
@@ -5629,8 +5842,8 @@
       });
 
       // ===== Cek Update (same-origin sw.js check + Service Worker update + tautan APK terbaru) =====
-      var APP_VERSION = 'v3.2.2';
-      var EXPECTED_SW_CACHE = 'catat-mobilku-v11';
+      var APP_VERSION = 'v3.3.0';
+      var EXPECTED_SW_CACHE = 'catat-mobilku-v12';
       var swRegistrationRef = null;
       var checkUpdateBtn = document.getElementById('checkUpdateBtn');
       var applyUpdateBtn = document.getElementById('applyUpdateBtn');
@@ -5765,8 +5978,12 @@
     const pullBtn = document.getElementById('cloudPullBtn');
     const openBrowserLink = document.getElementById('openBrowserSignInLink');
     const avatarEl = document.getElementById('cloudUserAvatar');
+    const avatarFallbackEl = document.getElementById('cloudUserAvatarFallback');
     const nameEl = document.getElementById('cloudUserName');
     const emailEl = document.getElementById('cloudUserEmail');
+
+    const KNOWN_IDS_KEY = 'cm_known_cloud_ids_v1';
+    const LAST_SYNC_KEY = 'cm_last_sync_at_v1';
 
     function setBadge(text, cls) {
       if (!badgeEl) return;
@@ -5802,6 +6019,69 @@
       return '';
     }
 
+    function getUserInitials(displayName, email) {
+      const name = String(displayName || '').trim();
+      if (name) {
+        const parts = name.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return name.slice(0, 2).toUpperCase();
+      }
+      const em = String(email || '').trim();
+      if (em) return em.slice(0, 2).toUpperCase();
+      return 'G';
+    }
+
+    let avatarLoadToken = 0;
+    function renderUserAvatar(user, profilePhotoUrl) {
+      if (!avatarEl || !avatarFallbackEl) return;
+      const initials = user ? getUserInitials(user.displayName, user.email) : 'G';
+      avatarFallbackEl.textContent = initials;
+      avatarFallbackEl.style.display = 'flex';
+      avatarEl.style.display = 'none';
+      if (!user) {
+        avatarEl.removeAttribute('src');
+        return;
+      }
+      const rawCandidates = [user.photoURL || ''];
+      if (Array.isArray(user.providerData)) {
+        for (const p of user.providerData) {
+          if (p && p.photoURL) rawCandidates.push(p.photoURL);
+        }
+      }
+      if (profilePhotoUrl) rawCandidates.push(profilePhotoUrl);
+      const candidates = [];
+      for (const c of rawCandidates) {
+        const safe = safeAvatarUrl(c);
+        if (safe && !candidates.includes(safe)) candidates.push(safe);
+      }
+      if (!candidates.length) {
+        avatarEl.removeAttribute('src');
+        return;
+      }
+      const token = ++avatarLoadToken;
+      let idx = 0;
+      const tryNext = () => {
+        if (token !== avatarLoadToken) return;
+        if (idx >= candidates.length) {
+          avatarEl.style.display = 'none';
+          avatarFallbackEl.style.display = 'flex';
+          return;
+        }
+        const url = candidates[idx++];
+        avatarEl.onload = () => {
+          if (token !== avatarLoadToken) return;
+          avatarEl.style.display = 'block';
+          avatarFallbackEl.style.display = 'none';
+        };
+        avatarEl.onerror = () => {
+          if (token !== avatarLoadToken) return;
+          tryNext();
+        };
+        avatarEl.src = url;
+      };
+      tryNext();
+    }
+
     function validId(val, prefix) {
       const s = String(val == null ? '' : val);
       return ID_RE.test(s) ? s : window.__cmApp.sanitizeId(s, prefix);
@@ -5810,6 +6090,14 @@
     function cleanIsoDate(val, fallback) {
       const s = String(val == null ? '' : val).trim();
       return DATE_RE.test(s) ? s : fallback;
+    }
+
+    function cleanIsoTs(val, fallback) {
+      const s = String(val == null ? '' : val).trim();
+      if (/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.\d{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$/.test(s)) {
+        return s.slice(0, 40);
+      }
+      return fallback;
     }
 
     function cleanPhone(val) {
@@ -5845,7 +6133,7 @@
       if (signInBtn) signInBtn.textContent = 'Buka Sinkron Google (Web)';
       const apkTransferRow = document.getElementById('apkSyncTransferRow');
       if (apkTransferRow) apkTransferRow.classList.remove('hidden');
-      showNote('Pemakaian harian online maupun offline tetap di APK ini. Halaman web hanya dibuka untuk Login Google & sinkronisasi data.');
+      showNote('Pemakaian harian offline tetap di APK ini. Untuk auto-sync real-time di semua perangkat, gunakan mode Web App dengan akun Google tertaut atau transfer file di bawah.');
       if (openBrowserLink) openBrowserLink.classList.add('hidden');
     }
 
@@ -5855,20 +6143,91 @@
     let currentUser = null;
     window.__cmIsCloudSignedIn = function() { return Boolean(currentUser); };
     let syncTimer = null;
+    let realtimeTimer = null;
     let isSyncing = false;
+    let syncQueued = false;
+    let syncQueuedOpts = { silent: true, preferCloud: false, reason: 'queued' };
     let createdAtCache = new Map();
-    const knownCloudIds = {
-      vehicles: new Set(),
-      expenses: new Set(),
-      reminders: new Set(),
-      contacts: new Set()
-    };
+    let activeSnapshotUnsubs = [];
+    let activeSnapshotUid = '';
 
-    function resetKnownCloudIds() {
-      knownCloudIds.vehicles.clear();
-      knownCloudIds.expenses.clear();
-      knownCloudIds.reminders.clear();
-      knownCloudIds.contacts.clear();
+    function loadKnownCloudIds(uid) {
+      const empty = { vehicles: new Set(), expenses: new Set(), reminders: new Set(), contacts: new Set() };
+      if (!uid) return empty;
+      try {
+        const raw = localStorage.getItem(KNOWN_IDS_KEY);
+        if (!raw) return empty;
+        const parsed = JSON.parse(raw);
+        if (!parsed || parsed.uid !== uid) return empty;
+        for (const coll of ['vehicles', 'expenses', 'reminders', 'contacts']) {
+          if (Array.isArray(parsed[coll])) {
+            parsed[coll].forEach((id) => {
+              if (typeof id === 'string' && ID_RE.test(id)) empty[coll].add(id);
+            });
+          }
+        }
+      } catch {}
+      return empty;
+    }
+
+    function saveKnownCloudIds(uid, known) {
+      if (!uid) return;
+      try {
+        localStorage.setItem(KNOWN_IDS_KEY, JSON.stringify({
+          uid,
+          vehicles: Array.from(known.vehicles),
+          expenses: Array.from(known.expenses),
+          reminders: Array.from(known.reminders),
+          contacts: Array.from(known.contacts)
+        }));
+      } catch {}
+    }
+
+    function clearKnownCloudIds() {
+      try { localStorage.removeItem(KNOWN_IDS_KEY); } catch {}
+    }
+
+    function readLastSyncAt() {
+      try { return localStorage.getItem(LAST_SYNC_KEY) || ''; } catch { return ''; }
+    }
+
+    function writeLastSyncAt(iso) {
+      try { localStorage.setItem(LAST_SYNC_KEY, iso); } catch {}
+    }
+
+    function detachRealtimeListeners() {
+      for (const unsub of activeSnapshotUnsubs) {
+        try { unsub(); } catch {}
+      }
+      activeSnapshotUnsubs = [];
+      activeSnapshotUid = '';
+      clearTimeout(realtimeTimer);
+    }
+
+    function attachRealtimeListeners(uid) {
+      if (!db || !sdk || !uid || typeof sdk.onSnapshot !== 'function') return;
+      if (activeSnapshotUid === uid && activeSnapshotUnsubs.length > 0) return;
+      detachRealtimeListeners();
+      activeSnapshotUid = uid;
+      const colls = ['vehicles', 'expenses', 'reminders', 'contacts'];
+      for (const collName of colls) {
+        try {
+          const q = sdk.query(sdk.collection(db, collName), sdk.where('ownerId', '==', uid));
+          let firstSnap = true;
+          const unsub = sdk.onSnapshot(q, (snap) => {
+            if (firstSnap) { firstSnap = false; return; }
+            if (snap.metadata && snap.metadata.hasPendingWrites) return;
+            clearTimeout(realtimeTimer);
+            realtimeTimer = setTimeout(() => {
+              if (!currentUser || currentUser.uid !== uid) return;
+              syncWithCloud({ silent: true, preferCloud: true, reason: 'realtime' });
+            }, 650);
+          }, (err) => {
+            console.warn('Realtime sync paused for ' + collName + ':', err && err.message ? err.message : err);
+          });
+          activeSnapshotUnsubs.push(unsub);
+        } catch {}
+      }
     }
 
     function handleFirestoreError(error, operationType, path) {
@@ -5903,7 +6262,6 @@
     }
 
     async function fetchUserCollection(collName, uid) {
-      const path = collName;
       try {
         const q = sdk.query(sdk.collection(db, collName), sdk.where('ownerId', '==', uid));
         const snap = await sdk.getDocs(q);
@@ -5917,105 +6275,7 @@
         });
         return rows;
       } catch (err) {
-        handleFirestoreError(err, 'list', path);
-      }
-    }
-
-    async function pullFromCloud(silent) {
-      if (!currentUser || !db || !sdk) return;
-      const uid = currentUser.uid;
-      setBadge('Memuat...', 'badge-info');
-      showErr('');
-      try {
-        let profile = null;
-        try {
-          const pSnap = await sdk.getDoc(sdk.doc(db, 'users', uid));
-          if (pSnap.exists()) {
-            profile = pSnap.data();
-            if (profile.createdAt) createdAtCache.set('users/' + uid, profile.createdAt);
-          }
-        } catch (err) {
-          // A missing /users/{uid} doc denies get in rules — treat as new user profile cleanly
-          if (!(err && err.code === 'permission-denied')) {
-            handleFirestoreError(err, 'get', 'users/' + uid);
-          }
-        }
-
-        const [vehRows, expRows, remRows, conRows] = await Promise.all([
-          fetchUserCollection('vehicles', uid),
-          fetchUserCollection('expenses', uid),
-          fetchUserCollection('reminders', uid),
-          fetchUserCollection('contacts', uid)
-        ]);
-
-        if (!vehRows.length && !expRows.length && !remRows.length && !conRows.length) {
-          if (!silent) {
-            window.__cmApp.showToast('Cloud masih kosong — mengunggah riwayat lokal...');
-          }
-          await pushToCloud(true);
-          return;
-        }
-
-        const vehicles = vehRows.map((r) => ({
-          id: r.data.id || r.id,
-          name: r.data.name,
-          plate: r.data.plate,
-          year: r.data.year != null ? r.data.year : null,
-          odometer: r.data.odometer || 0,
-          fuel: r.data.fuel || 'Bensin'
-        }));
-        const expenses = expRows.map((r) => ({
-          id: r.data.id || r.id,
-          vehicleId: r.data.vehicleId,
-          date: r.data.date,
-          category: r.data.category,
-          title: r.data.title,
-          amount: r.data.amount || 0,
-          odometer: r.data.odometer != null ? r.data.odometer : null,
-          liters: r.data.liters != null ? r.data.liters : null,
-          note: r.data.note || '',
-          photo: null
-        }));
-        const reminders = remRows.map((r) => ({
-          id: r.data.id || r.id,
-          vehicleId: r.data.vehicleId,
-          title: r.data.title,
-          category: r.data.category,
-          dueDate: r.data.dueDate || '',
-          dueOdo: r.data.dueOdo != null ? r.data.dueOdo : null,
-          note: r.data.note || '',
-          done: Boolean(r.data.done)
-        }));
-        const contacts = conRows.map((r) => ({
-          id: r.data.id || r.id,
-          name: r.data.name,
-          phone: r.data.phone,
-          role: r.data.role || '',
-          preset: false
-        }));
-
-        window.__cmApp.applyCloudState({
-          theme: profile && profile.theme === 'dark' ? 'dark' : (window.__cmApp.getState().theme || 'light'),
-          activeVehicleId: profile && profile.activeVehicleId ? profile.activeVehicleId : (vehicles[0] ? vehicles[0].id : null),
-          vehicles,
-          expenses,
-          reminders,
-          contacts
-        });
-
-        resetKnownCloudIds();
-        vehicles.forEach((v) => knownCloudIds.vehicles.add(v.id));
-        expenses.forEach((e) => knownCloudIds.expenses.add(e.id));
-        reminders.forEach((r) => knownCloudIds.reminders.add(r.id));
-        contacts.forEach((c) => knownCloudIds.contacts.add(c.id));
-
-        setBadge('Tersinkron', 'badge-ok');
-        if (lastSyncEl) {
-          lastSyncEl.textContent = 'Terakhir dimuat dari cloud: ' + new Date().toLocaleTimeString('id-ID') + ' · Foto nota disimpan lokal.';
-        }
-        if (!silent) window.__cmApp.showToast('Riwayat berhasil dimuat dari Cloud!');
-      } catch {
-        setBadge('Gagal Sync', 'badge-danger');
+        handleFirestoreError(err, 'list', collName);
       }
     }
 
@@ -6032,259 +6292,493 @@
       }
     }
 
-    async function pushToCloud(silent) {
-      if (!currentUser || !db || !sdk || isSyncing) return;
+    function normalizeVehForCloud(v, uid, now) {
+      const vid = v.id;
+      const docData = {
+        id: vid,
+        ownerId: uid,
+        name: window.__cmApp.safeText(v.name, 80, false) || 'Mobil',
+        plate: window.__cmApp.safeText(v.plate, 20, false).toUpperCase() || '-',
+        odometer: Math.round(window.__cmApp.safeNumber(v.odometer, 0, 10000000)),
+        fuel: ALLOWED_FUELS.includes(v.fuel) ? v.fuel : 'Bensin',
+        createdAt: getCreatedAt('vehicles/' + vid, now),
+        updatedAt: cleanIsoTs(v.updatedAt, now)
+      };
+      const yr = Number(v.year);
+      if (Number.isFinite(yr) && yr >= 1950 && yr <= 2040) {
+        docData.year = Math.round(yr);
+      }
+      return docData;
+    }
+
+    function normalizeExpForCloud(e, uid, now) {
+      const eid = e.id;
+      const docData = {
+        id: eid,
+        ownerId: uid,
+        vehicleId: e.vehicleId,
+        date: cleanIsoDate(e.date, now.slice(0, 10)),
+        category: ALLOWED_CATEGORIES.includes(e.category) ? e.category : 'Lainnya',
+        title: window.__cmApp.safeText(e.title, 120, false) || 'Catatan',
+        amount: window.__cmApp.safeNumber(e.amount, 0, 10000000000),
+        hasPhoto: Boolean(e.hasPhoto || e.photo),
+        createdAt: getCreatedAt('expenses/' + eid, now),
+        updatedAt: cleanIsoTs(e.updatedAt, now)
+      };
+      if (e.odometer != null && e.odometer !== '') {
+        docData.odometer = Math.round(window.__cmApp.safeNumber(e.odometer, 0, 10000000));
+      }
+      if (e.liters != null && e.liters !== '') {
+        docData.liters = window.__cmApp.safeNumber(e.liters, 0, 2000);
+      }
+      const note = window.__cmApp.safeText(e.note, 1000, true);
+      if (note) docData.note = note;
+      return docData;
+    }
+
+    function normalizeRemForCloud(r, uid, now) {
+      const rid = r.id;
+      const docData = {
+        id: rid,
+        ownerId: uid,
+        vehicleId: r.vehicleId,
+        title: window.__cmApp.safeText(r.title, 120, false) || 'Pengingat',
+        category: ALLOWED_CATEGORIES.includes(r.category) ? r.category : 'Lainnya',
+        dueDate: r.dueDate ? cleanIsoDate(r.dueDate, '') : '',
+        done: Boolean(r.done),
+        createdAt: getCreatedAt('reminders/' + rid, now),
+        updatedAt: cleanIsoTs(r.updatedAt, now)
+      };
+      if (r.dueOdo != null && r.dueOdo !== '') {
+        docData.dueOdo = Math.round(window.__cmApp.safeNumber(r.dueOdo, 0, 10000000));
+      }
+      const note = window.__cmApp.safeText(r.note, 500, true);
+      if (note) docData.note = note;
+      return docData;
+    }
+
+    function normalizeConForCloud(c, uid, now) {
+      const cid = c.id;
+      return {
+        id: cid,
+        ownerId: uid,
+        name: window.__cmApp.safeText(c.name, 80, false) || 'Kontak',
+        phone: cleanPhone(c.phone),
+        role: window.__cmApp.safeText(c.role, 80, false),
+        createdAt: getCreatedAt('contacts/' + cid, now),
+        updatedAt: cleanIsoTs(c.updatedAt, now)
+      };
+    }
+
+    function recordsEqual(a, b, fields) {
+      if (!a || !b) return false;
+      for (const f of fields) {
+        const va = a[f] == null ? '' : a[f];
+        const vb = b[f] == null ? '' : b[f];
+        if (va !== vb) return false;
+      }
+      return true;
+    }
+
+    function localDataFingerprint(st) {
+      return JSON.stringify({
+        t: st.theme || 'light',
+        a: st.activeVehicleId || '',
+        v: (st.vehicles || []).map((x) => [x.id, x.name, x.plate, x.year || '', x.odometer || 0, x.fuel || '', x.updatedAt || '']),
+        e: (st.expenses || []).map((x) => [x.id, x.vehicleId, x.date, x.category, x.title, x.amount || 0, x.odometer == null ? '' : x.odometer, x.liters == null ? '' : x.liters, x.note || '', x.updatedAt || '']),
+        r: (st.reminders || []).map((x) => [x.id, x.vehicleId, x.title, x.category, x.dueDate || '', x.dueOdo == null ? '' : x.dueOdo, x.note || '', Boolean(x.done), x.updatedAt || '']),
+        c: (st.contacts || []).filter((x) => !x.preset).map((x) => [x.id, x.name, x.phone, x.role || '', x.updatedAt || ''])
+      });
+    }
+
+    async function syncWithCloud(opts) {
+      const options = Object.assign({ silent: false, preferCloud: false, reason: 'manual' }, opts || {});
+      if (!currentUser || !db || !sdk) return;
+      if (isSyncing) {
+        syncQueued = true;
+        syncQueuedOpts = {
+          silent: syncQueuedOpts.silent && options.silent,
+          preferCloud: syncQueuedOpts.preferCloud || options.preferCloud,
+          reason: options.reason
+        };
+        return;
+      }
       isSyncing = true;
-      setBadge('Menyimpan...', 'badge-info');
+      setBadge('Menyinkron...', 'badge-info');
       showErr('');
       const uid = currentUser.uid;
       const now = isoNow();
       try {
-        const st = window.__cmApp.getState();
-        const vehicles = Array.isArray(st.vehicles) ? st.vehicles.slice(0, 50) : [];
-        const expenses = Array.isArray(st.expenses) ? st.expenses.slice(0, 2000) : [];
-        const reminders = Array.isArray(st.reminders) ? st.reminders.slice(0, 500) : [];
-        const customContacts = (Array.isArray(st.contacts) ? st.contacts : [])
-          .filter((c) => !c.preset && cleanPhone(c.phone))
-          .slice(0, 200);
+        let profile = null;
+        try {
+          const pSnap = await sdk.getDoc(sdk.doc(db, 'users', uid));
+          if (pSnap.exists()) {
+            profile = pSnap.data();
+            if (profile.createdAt) createdAtCache.set('users/' + uid, profile.createdAt);
+          }
+        } catch (err) {
+          if (!(err && err.code === 'permission-denied')) {
+            handleFirestoreError(err, 'get', 'users/' + uid);
+          }
+        }
 
-        // Fetch existing cloud IDs so deleted local items are also removed cleanly
-        const [exVeh, exExp, exRem, exCon] = await Promise.all([
+        if (profile && profile.photoURL && profile.photoURL !== (currentUser.photoURL || '')) {
+          renderUserAvatar(currentUser, profile.photoURL);
+        }
+
+        const [vehRows, expRows, remRows, conRows] = await Promise.all([
           fetchUserCollection('vehicles', uid),
           fetchUserCollection('expenses', uid),
           fetchUserCollection('reminders', uid),
           fetchUserCollection('contacts', uid)
         ]);
 
-        const ops = [];
-        const vehIdSet = new Set();
+        const cloudHasAny = Boolean(vehRows.length || expRows.length || remRows.length || conRows.length);
+        const st = window.__cmApp.getState();
+        const prevFingerprint = localDataFingerprint(st);
+        const tombstones = window.__cmApp.readTombstones();
+        const known = loadKnownCloudIds(uid);
+        const lastSyncAt = readLastSyncAt();
+        const pendingLocal = window.__cmApp.hasPendingPush();
+        const userModified = window.__cmApp.hasUserModified();
 
-        // 1. Write vehicles FIRST so ownsVehicle() existsAfter/getAfter passes in the batch
-        for (const v of vehicles) {
-          const vid = validId(v.id, 'veh');
-          vehIdSet.add(vid);
-          const docData = {
-            id: vid,
-            ownerId: uid,
-            name: window.__cmApp.safeText(v.name, 80, false) || 'Mobil',
-            plate: window.__cmApp.safeText(v.plate, 20, false).toUpperCase() || '-',
-            odometer: Math.round(window.__cmApp.safeNumber(v.odometer, 0, 10000000)),
-            fuel: ALLOWED_FUELS.includes(v.fuel) ? v.fuel : 'Bensin',
-            createdAt: getCreatedAt('vehicles/' + vid, now),
-            updatedAt: now
-          };
-          const yr = Number(v.year);
-          if (Number.isFinite(yr) && yr >= 1950 && yr <= 2040) {
-            docData.year = Math.round(yr);
+        const localVehRaw = Array.isArray(st.vehicles) ? st.vehicles.slice(0, 50) : [];
+        const localExpRaw = Array.isArray(st.expenses) ? st.expenses.slice(0, 2000) : [];
+        const localRemRaw = Array.isArray(st.reminders) ? st.reminders.slice(0, 500) : [];
+        const localConRaw = (Array.isArray(st.contacts) ? st.contacts : [])
+          .filter((c) => !c.preset && cleanPhone(c.phone))
+          .slice(0, 200);
+
+        const allDemoOnly = !userModified &&
+          localVehRaw.every((x) => x && x.isDemo) &&
+          localExpRaw.every((x) => x && x.isDemo) &&
+          localRemRaw.every((x) => x && x.isDemo) &&
+          localConRaw.length === 0;
+        const dropUntouchedDemo = cloudHasAny && allDemoOnly;
+
+        const cloudVehMap = new Map(vehRows.map((r) => [r.id, r.data]));
+        const cloudExpMap = new Map(expRows.map((r) => [r.id, r.data]));
+        const cloudRemMap = new Map(remRows.map((r) => [r.id, r.data]));
+        const cloudConMap = new Map(conRows.map((r) => [r.id, r.data]));
+
+        const vehIdMap = new Map();
+        const localVehMap = new Map();
+        if (!dropUntouchedDemo) {
+          for (const v of localVehRaw) {
+            const vid = validId(v.id, 'veh');
+            vehIdMap.set(v.id, vid);
+            localVehMap.set(vid, Object.assign({}, v, { id: vid }));
           }
-          ops.push({ type: 'set', ref: sdk.doc(db, 'vehicles', vid), data: docData });
         }
-
-        const expIdSet = new Set();
-        for (const e of expenses) {
-          const vid = validId(e.vehicleId, 'veh');
-          if (!vehIdSet.has(vid)) continue;
-          const eid = validId(e.id, 'exp');
-          expIdSet.add(eid);
-          const docData = {
-            id: eid,
-            ownerId: uid,
-            vehicleId: vid,
-            date: cleanIsoDate(e.date, now.slice(0, 10)),
-            category: ALLOWED_CATEGORIES.includes(e.category) ? e.category : 'Lainnya',
-            title: window.__cmApp.safeText(e.title, 120, false) || 'Catatan',
-            amount: window.__cmApp.safeNumber(e.amount, 0, 10000000000),
-            hasPhoto: Boolean(e.photo),
-            createdAt: getCreatedAt('expenses/' + eid, now),
-            updatedAt: now
-          };
-          if (e.odometer != null && e.odometer !== '') {
-            docData.odometer = Math.round(window.__cmApp.safeNumber(e.odometer, 0, 10000000));
+        const localExpMap = new Map();
+        if (!dropUntouchedDemo) {
+          for (const e of localExpRaw) {
+            const eid = validId(e.id, 'exp');
+            const vid = vehIdMap.get(e.vehicleId) || validId(e.vehicleId, 'veh');
+            localExpMap.set(eid, Object.assign({}, e, { id: eid, vehicleId: vid }));
           }
-          if (e.liters != null && e.liters !== '') {
-            docData.liters = window.__cmApp.safeNumber(e.liters, 0, 2000);
-          }
-          const note = window.__cmApp.safeText(e.note, 1000, true);
-          if (note) docData.note = note;
-          ops.push({ type: 'set', ref: sdk.doc(db, 'expenses', eid), data: docData });
         }
-
-        const remIdSet = new Set();
-        for (const r of reminders) {
-          const vid = validId(r.vehicleId, 'veh');
-          if (!vehIdSet.has(vid)) continue;
-          const rid = validId(r.id, 'rem');
-          remIdSet.add(rid);
-          const docData = {
-            id: rid,
-            ownerId: uid,
-            vehicleId: vid,
-            title: window.__cmApp.safeText(r.title, 120, false) || 'Pengingat',
-            category: ALLOWED_CATEGORIES.includes(r.category) ? r.category : 'Lainnya',
-            dueDate: r.dueDate ? cleanIsoDate(r.dueDate, '') : '',
-            done: Boolean(r.done),
-            createdAt: getCreatedAt('reminders/' + rid, now),
-            updatedAt: now
-          };
-          if (r.dueOdo != null && r.dueOdo !== '') {
-            docData.dueOdo = Math.round(window.__cmApp.safeNumber(r.dueOdo, 0, 10000000));
+        const localRemMap = new Map();
+        if (!dropUntouchedDemo) {
+          for (const r of localRemRaw) {
+            const rid = validId(r.id, 'rem');
+            const vid = vehIdMap.get(r.vehicleId) || validId(r.vehicleId, 'veh');
+            localRemMap.set(rid, Object.assign({}, r, { id: rid, vehicleId: vid }));
           }
-          const note = window.__cmApp.safeText(r.note, 500, true);
-          if (note) docData.note = note;
-          ops.push({ type: 'set', ref: sdk.doc(db, 'reminders', rid), data: docData });
         }
-
-        const conIdSet = new Set();
-        for (const c of customContacts) {
+        const localConMap = new Map();
+        for (const c of localConRaw) {
           const cid = validId(c.id, 'con');
           const phone = cleanPhone(c.phone);
-          if (!phone) continue;
-          conIdSet.add(cid);
-          const docData = {
-            id: cid,
-            ownerId: uid,
-            name: window.__cmApp.safeText(c.name, 80, false) || 'Kontak',
-            phone,
-            role: window.__cmApp.safeText(c.role, 80, false),
-            createdAt: getCreatedAt('contacts/' + cid, now),
-            updatedAt: now
-          };
-          ops.push({ type: 'set', ref: sdk.doc(db, 'contacts', cid), data: docData });
+          if (phone) localConMap.set(cid, Object.assign({}, c, { id: cid, phone, preset: false }));
         }
 
-        const activeVid = st.activeVehicleId && vehIdSet.has(validId(st.activeVehicleId, 'veh'))
-          ? validId(st.activeVehicleId, 'veh')
-          : (vehicles[0] ? validId(vehicles[0].id, 'veh') : '');
+        let tombstonesDirty = false;
+        const vehSetOps = [];
+        const childSetOps = [];
+        const childDeleteOps = [];
+        const vehDeleteOps = [];
+
+        function mergeCollection(collName, localMap, cloudMap, fieldsToCompare, normalizer, setOps, delOps, extraMerge) {
+          const merged = [];
+          const allIds = new Set([...localMap.keys(), ...cloudMap.keys()]);
+          const collTombs = tombstones[collName] || {};
+          const knownSet = known[collName] || new Set();
+          let pushed = 0;
+          let pulledNew = 0;
+          let deletedCloud = 0;
+
+          for (const id of allIds) {
+            const loc = localMap.get(id);
+            const cld = cloudMap.get(id);
+            const tombTs = collTombs[id] || '';
+            const cldTs = cld && typeof cld.updatedAt === 'string' ? cld.updatedAt : '';
+            const locTs = loc && typeof loc.updatedAt === 'string' ? loc.updatedAt : '';
+
+            // 1. Deleted locally on this device
+            if (tombTs) {
+              if (cld && cldTs && cldTs > tombTs) {
+                delete collTombs[id];
+                tombstonesDirty = true;
+                merged.push(extraMerge ? extraMerge(null, cld, 'cloud') : cld);
+                pulledNew++;
+              } else if (cld) {
+                delOps.push({ type: 'delete', ref: sdk.doc(db, collName, id) });
+                deletedCloud++;
+              }
+              continue;
+            }
+
+            // 2. Present in both local and cloud
+            if (loc && cld) {
+              let winner = 'cloud';
+              if (locTs && (!cldTs || locTs > cldTs)) winner = 'local';
+              else if (cldTs && (!locTs || cldTs > locTs)) winner = 'cloud';
+              else if (!options.preferCloud && pendingLocal) winner = 'local';
+              const item = extraMerge ? extraMerge(loc, cld, winner) : Object.assign({}, winner === 'local' ? loc : cld);
+              merged.push(item);
+              if (winner === 'local') {
+                const candidate = normalizer(item, uid, now);
+                if (!recordsEqual(candidate, cld, fieldsToCompare)) {
+                  setOps.push({ type: 'set', ref: sdk.doc(db, collName, id), data: candidate });
+                  pushed++;
+                }
+              }
+              continue;
+            }
+
+            // 3. Only in cloud -> restore locally (never delete unseen remote records!)
+            if (!loc && cld) {
+              merged.push(extraMerge ? extraMerge(null, cld, 'cloud') : cld);
+              pulledNew++;
+              continue;
+            }
+
+            // 4. Only in local
+            if (loc && !cld) {
+              // If this device previously saw it in cloud and has NOT edited it since last sync, another device deleted it
+              const modifiedAfterLastSync = Boolean(locTs && lastSyncAt && locTs > lastSyncAt);
+              if (knownSet.has(id) && !modifiedAfterLastSync && !loc.isDemo) {
+                continue;
+              }
+              const candidate = normalizer(loc, uid, now);
+              const cleanLocal = extraMerge ? extraMerge(loc, null, 'local') : Object.assign({}, loc);
+              cleanLocal.updatedAt = candidate.updatedAt;
+              merged.push(cleanLocal);
+              setOps.push({ type: 'set', ref: sdk.doc(db, collName, id), data: candidate });
+              pushed++;
+            }
+          }
+          return { merged, pushed, pulledNew, deletedCloud };
+        }
+
+        const vRes = mergeCollection(
+          'vehicles', localVehMap, cloudVehMap,
+          ['name', 'plate', 'year', 'odometer', 'fuel'],
+          normalizeVehForCloud, vehSetOps, vehDeleteOps,
+          (loc, cld, winner) => {
+            const base = winner === 'local' && loc ? loc : cld;
+            const out = {
+              id: base.id || (cld ? cld.id : loc.id),
+              name: base.name || 'Mobil',
+              plate: base.plate || '-',
+              year: base.year != null ? base.year : null,
+              odometer: Math.round(Number(base.odometer) || 0),
+              fuel: ALLOWED_FUELS.includes(base.fuel) ? base.fuel : 'Bensin'
+            };
+            if (loc && cld && (loc.updatedAt || '') === (cld.updatedAt || '')) {
+              out.odometer = Math.max(Number(loc.odometer) || 0, Number(cld.odometer) || 0);
+            }
+            const ts = winner === 'local' && loc ? loc.updatedAt : (cld ? cld.updatedAt : '');
+            if (ts) out.updatedAt = ts;
+            return out;
+          }
+        );
+
+        const validMergedVehIds = new Set(vRes.merged.map((v) => v.id));
+
+        const eRes = mergeCollection(
+          'expenses', localExpMap, cloudExpMap,
+          ['vehicleId', 'date', 'category', 'title', 'amount', 'odometer', 'liters', 'note'],
+          normalizeExpForCloud, childSetOps, childDeleteOps,
+          (loc, cld, winner) => {
+            const base = winner === 'local' && loc ? loc : cld;
+            const out = {
+              id: base.id || (cld ? cld.id : loc.id),
+              vehicleId: base.vehicleId,
+              date: base.date || now.slice(0, 10),
+              category: ALLOWED_CATEGORIES.includes(base.category) ? base.category : 'Lainnya',
+              title: base.title || 'Catatan',
+              amount: Number(base.amount) || 0,
+              odometer: base.odometer != null ? Number(base.odometer) : null,
+              liters: base.liters != null ? Number(base.liters) : null,
+              note: base.note || '',
+              photo: loc && loc.photo ? loc.photo : null
+            };
+            const ts = winner === 'local' && loc ? loc.updatedAt : (cld ? cld.updatedAt : '');
+            if (ts) out.updatedAt = ts;
+            return out;
+          }
+        );
+        const finalExpenses = eRes.merged.filter((e) => validMergedVehIds.has(e.vehicleId));
+        const finalChildSetOps = childSetOps.filter((op) => {
+          if (op.ref && op.ref.parent && op.ref.parent.id === 'contacts') return true;
+          return validMergedVehIds.has(op.data.vehicleId);
+        });
+
+        const rRes = mergeCollection(
+          'reminders', localRemMap, cloudRemMap,
+          ['vehicleId', 'title', 'category', 'dueDate', 'dueOdo', 'note', 'done'],
+          normalizeRemForCloud, finalChildSetOps, childDeleteOps,
+          (loc, cld, winner) => {
+            const base = winner === 'local' && loc ? loc : cld;
+            const out = {
+              id: base.id || (cld ? cld.id : loc.id),
+              vehicleId: base.vehicleId,
+              title: base.title || 'Pengingat',
+              category: ALLOWED_CATEGORIES.includes(base.category) ? base.category : 'Lainnya',
+              dueDate: base.dueDate || '',
+              dueOdo: base.dueOdo != null ? Number(base.dueOdo) : null,
+              note: base.note || '',
+              done: Boolean(base.done)
+            };
+            const ts = winner === 'local' && loc ? loc.updatedAt : (cld ? cld.updatedAt : '');
+            if (ts) out.updatedAt = ts;
+            return out;
+          }
+        );
+        const finalReminders = rRes.merged.filter((r) => validMergedVehIds.has(r.vehicleId));
+        const validChildSetOps = finalChildSetOps.filter((op) => {
+          if (op.ref && op.ref.parent && op.ref.parent.id === 'contacts') return true;
+          return validMergedVehIds.has(op.data.vehicleId);
+        });
+
+        const cRes = mergeCollection(
+          'contacts', localConMap, cloudConMap,
+          ['name', 'phone', 'role'],
+          normalizeConForCloud, validChildSetOps, childDeleteOps,
+          (loc, cld, winner) => {
+            const base = winner === 'local' && loc ? loc : cld;
+            const out = {
+              id: base.id || (cld ? cld.id : loc.id),
+              name: base.name || 'Kontak',
+              phone: cleanPhone(base.phone),
+              role: base.role || '',
+              preset: false
+            };
+            const ts = winner === 'local' && loc ? loc.updatedAt : (cld ? cld.updatedAt : '');
+            if (ts) out.updatedAt = ts;
+            return out;
+          }
+        );
+
+        const nextTheme = (dropUntouchedDemo || (options.preferCloud && !pendingLocal)) && profile && profile.theme
+          ? (profile.theme === 'dark' ? 'dark' : 'light')
+          : (st.theme === 'dark' ? 'dark' : 'light');
+
+        const nextActiveVid = (st.activeVehicleId && !dropUntouchedDemo && validMergedVehIds.has(vehIdMap.get(st.activeVehicleId) || st.activeVehicleId))
+          ? (vehIdMap.get(st.activeVehicleId) || st.activeVehicleId)
+          : (profile && profile.activeVehicleId && validMergedVehIds.has(profile.activeVehicleId)
+            ? profile.activeVehicleId
+            : (vRes.merged[0] ? vRes.merged[0].id : ''));
+
         const userData = {
           uid,
           displayName: window.__cmApp.safeText(currentUser.displayName || '', 100, false),
-          photoURL: safeAvatarUrl(currentUser.photoURL || ''),
-          activeVehicleId: activeVid,
-          theme: st.theme === 'dark' ? 'dark' : 'light',
+          photoURL: safeAvatarUrl(currentUser.photoURL || (profile && profile.photoURL) || ''),
+          activeVehicleId: nextActiveVid,
+          theme: nextTheme,
           createdAt: getCreatedAt('users/' + uid, now),
           updatedAt: now
         };
-        ops.push({ type: 'set', ref: sdk.doc(db, 'users', uid), data: userData });
+        const userChanged = !profile ||
+          !recordsEqual(userData, profile, ['displayName', 'photoURL', 'activeVehicleId', 'theme']);
 
-        // Preserve cloud records this device hasn't seen yet (never silently wipe another device's saved history)
-        const restoredVeh = [];
-        const restoredExp = [];
-        const restoredRem = [];
-        const restoredCon = [];
+        // Commit strictly in phase order so ownsVehicle() existsAfter/getAfter passes even > 400 docs
+        if (vehSetOps.length) await commitOpsInBatches(vehSetOps);
+        if (validChildSetOps.length) await commitOpsInBatches(validChildSetOps);
+        if (userChanged) await commitOpsInBatches([{ type: 'set', ref: sdk.doc(db, 'users', uid), data: userData }]);
+        if (childDeleteOps.length) await commitOpsInBatches(childDeleteOps);
+        if (vehDeleteOps.length) await commitOpsInBatches(vehDeleteOps);
 
-        for (const r of exExp) {
-          if (!expIdSet.has(r.id)) {
-            if (knownCloudIds.expenses.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'expenses', r.id) });
-            else restoredExp.push(r);
-          }
-        }
-        for (const r of exRem) {
-          if (!remIdSet.has(r.id)) {
-            if (knownCloudIds.reminders.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'reminders', r.id) });
-            else restoredRem.push(r);
-          }
-        }
-        for (const r of exCon) {
-          if (!conIdSet.has(r.id)) {
-            if (knownCloudIds.contacts.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'contacts', r.id) });
-            else restoredCon.push(r);
-          }
-        }
-        for (const r of exVeh) {
-          if (!vehIdSet.has(r.id)) {
-            if (knownCloudIds.vehicles.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'vehicles', r.id) });
-            else restoredVeh.push(r);
-          }
+        const nextStateCandidate = {
+          theme: nextTheme,
+          activeVehicleId: nextActiveVid || null,
+          vehicles: vRes.merged,
+          expenses: finalExpenses,
+          reminders: finalReminders,
+          contacts: cRes.merged
+        };
+        if (localDataFingerprint(nextStateCandidate) !== prevFingerprint || dropUntouchedDemo) {
+          window.__cmApp.applyCloudState(nextStateCandidate);
         }
 
-        await commitOpsInBatches(ops);
+        const nextKnown = {
+          vehicles: new Set(vRes.merged.map((x) => x.id)),
+          expenses: new Set(finalExpenses.map((x) => x.id)),
+          reminders: new Set(finalReminders.map((x) => x.id)),
+          contacts: new Set(cRes.merged.map((x) => x.id))
+        };
+        saveKnownCloudIds(uid, nextKnown);
+        writeLastSyncAt(now);
+        if (tombstonesDirty) window.__cmApp.writeTombstones(tombstones);
+        if (!syncQueued) window.__cmApp.clearPendingPush();
 
-        const restoredCount = restoredVeh.length + restoredExp.length + restoredRem.length + restoredCon.length;
-        if (restoredCount > 0) {
-          const mergedVeh = vehicles.concat(restoredVeh.map((r) => ({
-            id: r.data.id || r.id,
-            name: r.data.name,
-            plate: r.data.plate,
-            year: r.data.year != null ? r.data.year : null,
-            odometer: r.data.odometer || 0,
-            fuel: r.data.fuel || 'Bensin'
-          })));
-          const mergedExp = expenses.concat(restoredExp.map((r) => ({
-            id: r.data.id || r.id,
-            vehicleId: r.data.vehicleId,
-            date: r.data.date,
-            category: r.data.category,
-            title: r.data.title,
-            amount: r.data.amount || 0,
-            odometer: r.data.odometer != null ? r.data.odometer : null,
-            liters: r.data.liters != null ? r.data.liters : null,
-            note: r.data.note || '',
-            photo: null
-          })));
-          const mergedRem = reminders.concat(restoredRem.map((r) => ({
-            id: r.data.id || r.id,
-            vehicleId: r.data.vehicleId,
-            title: r.data.title,
-            category: r.data.category,
-            dueDate: r.data.dueDate || '',
-            dueOdo: r.data.dueOdo != null ? r.data.dueOdo : null,
-            note: r.data.note || '',
-            done: Boolean(r.data.done)
-          })));
-          const mergedCon = customContacts.concat(restoredCon.map((r) => ({
-            id: r.data.id || r.id,
-            name: r.data.name,
-            phone: r.data.phone,
-            role: r.data.role || '',
-            preset: false
-          })));
-          window.__cmApp.applyCloudState({
-            theme: st.theme === 'dark' ? 'dark' : 'light',
-            activeVehicleId: activeVid || (mergedVeh[0] ? mergedVeh[0].id : null),
-            vehicles: mergedVeh,
-            expenses: mergedExp,
-            reminders: mergedRem,
-            contacts: mergedCon
-          });
-          resetKnownCloudIds();
-          mergedVeh.forEach((v) => knownCloudIds.vehicles.add(validId(v.id, 'veh')));
-          mergedExp.forEach((e) => knownCloudIds.expenses.add(validId(e.id, 'exp')));
-          mergedRem.forEach((r) => knownCloudIds.reminders.add(validId(r.id, 'rem')));
-          mergedCon.forEach((c) => knownCloudIds.contacts.add(validId(c.id, 'con')));
-          setBadge('Tersinkron', 'badge-ok');
-          if (lastSyncEl) {
-            lastSyncEl.textContent = 'Tersinkron: ' + new Date().toLocaleTimeString('id-ID') +
-              ' (' + mergedVeh.length + ' mobil, ' + mergedExp.length + ' catatan, ' + mergedRem.length + ' pengingat).';
-          }
-          if (!silent) window.__cmApp.showToast('Sinkron selesai! ' + restoredCount + ' data lama dipulihkan dari Cloud.');
-        } else {
-          resetKnownCloudIds();
-          vehIdSet.forEach((id) => knownCloudIds.vehicles.add(id));
-          expIdSet.forEach((id) => knownCloudIds.expenses.add(id));
-          remIdSet.forEach((id) => knownCloudIds.reminders.add(id));
-          conIdSet.forEach((id) => knownCloudIds.contacts.add(id));
-          setBadge('Tersinkron', 'badge-ok');
-          if (lastSyncEl) {
-            lastSyncEl.textContent = 'Tersinkron ke Cloud: ' + new Date().toLocaleTimeString('id-ID') +
-              ' (' + vehicles.length + ' mobil, ' + expenses.length + ' catatan, ' + reminders.length + ' pengingat).';
-          }
-          if (!silent) window.__cmApp.showToast('Riwayat berhasil disinkronkan ke Cloud!');
+        const totalPushed = vRes.pushed + eRes.pushed + rRes.pushed + cRes.pushed;
+        const totalPulled = vRes.pulledNew + eRes.pulledNew + rRes.pulledNew + cRes.pulledNew;
+        const totalDeleted = vRes.deletedCloud + eRes.deletedCloud + rRes.deletedCloud + cRes.deletedCloud;
+
+        setBadge('Tersinkron', 'badge-ok');
+        if (lastSyncEl) {
+          lastSyncEl.textContent = 'Tersimpan otomatis ke Cloud · ' + new Date().toLocaleTimeString('id-ID') +
+            ' (' + vRes.merged.length + ' mobil, ' + finalExpenses.length + ' catatan, ' + finalReminders.length + ' pengingat).';
+        }
+        if (!options.silent) {
+          const parts = [];
+          if (totalPushed) parts.push(totalPushed + ' disimpan');
+          if (totalPulled) parts.push(totalPulled + ' dipulihkan');
+          if (totalDeleted) parts.push(totalDeleted + ' dihapus');
+          window.__cmApp.showToast(parts.length ? 'Sinkron selesai (' + parts.join(', ') + ')!' : 'Data sudah sinkron & tersimpan di Cloud!');
         }
       } catch (err) {
         setBadge('Gagal Sync', 'badge-danger');
         if (!err || !String(err.message || '').startsWith('{')) {
-          handleFirestoreError(err, 'write', 'catat-mobilku-db');
+          handleFirestoreError(err, 'sync', 'catat-mobilku-db');
         }
       } finally {
         isSyncing = false;
+        if (syncQueued) {
+          const nextOpts = syncQueuedOpts;
+          syncQueued = false;
+          syncQueuedOpts = { silent: true, preferCloud: false, reason: 'queued' };
+          syncWithCloud(nextOpts);
+        }
       }
     }
 
     window.__cmScheduleCloudSync = function() {
       if (!currentUser || !db || !sdk) return;
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => { pushToCloud(true); }, 1500);
+      setBadge('Menyimpan...', 'badge-info');
+      syncTimer = setTimeout(() => { syncWithCloud({ silent: true, preferCloud: false, reason: 'auto-edit' }); }, 1000);
     };
+
+    window.__cmPushNow = function(silent) {
+      clearTimeout(syncTimer);
+      return syncWithCloud({ silent: Boolean(silent), preferCloud: false, reason: 'manual-push' });
+    };
+
+    window.addEventListener('online', () => {
+      if (currentUser && db && sdk) {
+        syncWithCloud({ silent: true, preferCloud: false, reason: 'online' });
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && currentUser && db && sdk) {
+        syncWithCloud({ silent: true, preferCloud: !window.__cmApp.hasPendingPush(), reason: 'visible' });
+      }
+    });
 
     async function initFirebase() {
       if (isAndroidWebView) {
@@ -6305,27 +6799,23 @@
         authMod.onAuthStateChanged(auth, async (user) => {
           currentUser = user || null;
           if (!user) {
+            detachRealtimeListeners();
             signedInBox.classList.add('hidden');
             signedOutBox.classList.remove('hidden');
             setBadge('Belum Login', 'badge-neutral');
+            renderUserAvatar(null, '');
             createdAtCache.clear();
-            resetKnownCloudIds();
             return;
           }
           signedOutBox.classList.add('hidden');
           signedInBox.classList.remove('hidden');
           nameEl.textContent = user.displayName || 'Pengguna Google';
           emailEl.textContent = user.email || '';
-          const av = safeAvatarUrl(user.photoURL || '');
-          if (av) {
-            avatarEl.src = av;
-            avatarEl.style.display = 'block';
-          } else {
-            avatarEl.style.display = 'none';
-          }
+          renderUserAvatar(user, '');
           showNote('');
           showErr('');
-          await pullFromCloud(true);
+          await syncWithCloud({ silent: true, preferCloud: !window.__cmApp.hasPendingPush(), reason: 'auth' });
+          attachRealtimeListeners(user.uid);
         });
       } catch (err) {
         setBadge('Mode Offline', 'badge-neutral');
@@ -6378,13 +6868,16 @@
       signOutBtn.addEventListener('click', async () => {
         if (!auth || !sdk) return;
         clearTimeout(syncTimer);
+        detachRealtimeListeners();
+        clearKnownCloudIds();
+        try { localStorage.removeItem(LAST_SYNC_KEY); } catch {}
         await sdk.signOut(auth);
         window.__cmApp.showToast('Berhasil keluar dari akun Google.');
       });
     }
 
-    if (syncNowBtn) syncNowBtn.addEventListener('click', () => { pushToCloud(false); });
-    if (pullBtn) pullBtn.addEventListener('click', () => { pullFromCloud(false); });
+    if (syncNowBtn) syncNowBtn.addEventListener('click', () => { syncWithCloud({ silent: false, preferCloud: false, reason: 'manual-sync' }); });
+    if (pullBtn) pullBtn.addEventListener('click', () => { syncWithCloud({ silent: false, preferCloud: true, reason: 'manual-pull' }); });
 
     initFirebase();
   </script>
