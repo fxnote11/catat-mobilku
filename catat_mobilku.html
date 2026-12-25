@@ -1099,6 +1099,33 @@
       font-weight: 600;
     }
 
+    #lightboxMeta {
+      margin-top: 12px;
+      max-width: 440px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    #lightboxCaptionTitle {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    #lightboxCaptionSub {
+      font-size: 11px;
+      color: #CBD5E1;
+      margin-top: 2px;
+    }
+
     /* Toast */
     #toast {
       position: fixed;
@@ -1631,6 +1658,62 @@
       object-fit: contain;
       display: block;
     }
+
+    .photo-size-info {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary-text);
+      margin-top: 4px;
+    }
+
+    .load-more-wrap {
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .gallery-tile {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 14px;
+      overflow: hidden;
+      padding: 0;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gallery-tile img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #FFFFFF;
+    }
+
+    .gallery-tile-body {
+      padding: 8px 9px;
+    }
+
+    .gallery-tile-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gallery-tile-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
   </style>
 </head>
 <body>
@@ -1808,11 +1891,17 @@
           <input type="search" class="search-input" id="searchExpense" placeholder="Cari catatan, SPBU, nominal...">
           <div class="chip-row" id="categoryFilterChips"></div>
         </div>
-        <div class="section-head" style="margin-top:0;">
+        <div class="section-head" style="margin-top:0;gap:8px;flex-wrap:wrap;">
           <h3 class="section-title" id="expenseSummaryLabel">Daftar Catatan</h3>
-          <button class="btn btn-primary btn-sm" type="button" onclick="openExpenseModal()">+ Tambah</button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <button class="btn btn-secondary btn-sm" type="button" id="openPhotoGalleryBtn" style="white-space:nowrap;">Galeri Foto</button>
+            <button class="btn btn-primary btn-sm" type="button" style="white-space:nowrap;" onclick="openExpenseModal()">+ Tambah</button>
+          </div>
         </div>
         <div class="list" id="expensesList"></div>
+        <div class="load-more-wrap hidden" id="expensesLoadMoreWrap">
+          <button class="btn btn-secondary btn-block" type="button" id="loadMoreExpensesBtn">Muat catatan lainnya</button>
+        </div>
       </section>
 
       <!-- TAB: PENGINGAT -->
@@ -2105,8 +2194,11 @@
             <span class="file-name-label" id="expPhotoFileName">Belum ada foto dipilih</span>
           </div>
           <div class="photo-preview-wrap hidden" id="expPhotoPreviewWrap">
-            <img class="photo-preview" id="expPhotoPreview" alt="Pratinjau foto nota">
-            <button class="btn btn-danger btn-sm" type="button" onclick="clearExpensePhoto()">Hapus Foto</button>
+            <img class="photo-preview" id="expPhotoPreview" alt="Pratinjau foto nota" style="cursor:pointer;">
+            <div>
+              <button class="btn btn-danger btn-sm" type="button" onclick="clearExpensePhoto()">Hapus Foto</button>
+              <div class="photo-size-info" id="expPhotoSizeInfo"></div>
+            </div>
           </div>
         </div>
         <div class="btn-row">
@@ -2432,10 +2524,34 @@
     </div>
   </div>
 
+  <!-- MODAL: Galeri Foto Nota -->
+  <div class="modal-backdrop hidden" id="photoGalleryModal" role="dialog" aria-modal="true" aria-labelledby="photoGalleryTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="photoGalleryTitle">Galeri Foto Nota</h3>
+          <div style="font-size:12px;color:var(--text-muted);" id="photoGallerySummary">-</div>
+        </div>
+        <button class="icon-btn" type="button" onclick="closeModal('photoGalleryModal')" aria-label="Tutup">✕</button>
+      </div>
+      <div id="photoGalleryActions" class="hidden" style="margin-bottom:12px;">
+        <button class="btn btn-secondary btn-sm btn-block" type="button" id="recompressAllPhotosBtn">Kompres Ulang Semua Foto Lama</button>
+      </div>
+      <div id="photoGalleryGrid"></div>
+    </div>
+  </div>
+
   <!-- Lightbox (used by MainActivity.kt back button handler) -->
   <div id="lightbox" class="hidden" onclick="if(event.target===this) closeLightbox()">
     <button class="lb-close" type="button" onclick="closeLightbox()">Tutup ✕</button>
-    <img id="lightboxImg" src="" alt="Foto nota ukuran penuh">
+    <img id="lightboxImg" src="" alt="Foto nota ukuran penuh" decoding="async">
+    <div id="lightboxMeta" class="hidden">
+      <div style="min-width:0;flex:1;">
+        <div id="lightboxCaptionTitle">-</div>
+        <div id="lightboxCaptionSub">-</div>
+      </div>
+      <button class="btn btn-primary btn-sm hidden" type="button" id="lightboxEditBtn" style="white-space:nowrap;flex-shrink:0;">Edit</button>
+    </div>
   </div>
 
   <!-- Toast -->
@@ -2875,16 +2991,64 @@
       }
 
       var state = loadState();
+      var EXPENSE_PAGE_SIZE = 40;
+      var expenseVisibleLimit = EXPENSE_PAGE_SIZE;
+      var activeExpenseSearchKey = '';
+      var activeExpenseVehicleId = '';
+      var dirtyTabs = { beranda: true, catatan: true, pengingat: true, laporan: true, pengaturan: true };
+      var renderCacheVersion = 1;
+      var vehExpenseCache = { key: '', list: [] };
+      var currentLightboxExpenseId = null;
+
+      function debounce(fn, waitMs) {
+        var timer = null;
+        return function() {
+          var ctx = this;
+          var args = arguments;
+          clearTimeout(timer);
+          timer = setTimeout(function() { fn.apply(ctx, args); }, waitMs);
+        };
+      }
+
+      function estimateDataUrlBytes(url) {
+        if (typeof url !== 'string' || !url) return 0;
+        var idx = url.indexOf(',');
+        if (idx === -1) return 0;
+        var b64 = url.slice(idx + 1).replace(/\s+/g, '');
+        var pad = b64.endsWith('==') ? 2 : (b64.endsWith('=') ? 1 : 0);
+        return Math.max(0, Math.floor((b64.length * 3) / 4) - pad);
+      }
+
+      function formatKb(bytes) {
+        if (!bytes || bytes <= 0) return '0 KB';
+        if (bytes < 1024) return bytes + ' B';
+        var kb = bytes / 1024;
+        return (kb >= 100 ? Math.round(kb) : kb.toFixed(1).replace(/\.0$/, '')) + ' KB';
+      }
+
+      function getDataUrlFormat(url) {
+        var m = typeof url === 'string' ? /^data:image\/([a-z0-9+.-]+);base64,/i.exec(url) : null;
+        return m ? m[1].toUpperCase().replace('JPEG', 'JPG') : 'IMG';
+      }
+
+      function markAllTabsDirty() {
+        dirtyTabs.beranda = true;
+        dirtyTabs.catatan = true;
+        dirtyTabs.pengingat = true;
+        dirtyTabs.laporan = true;
+        dirtyTabs.pengaturan = true;
+      }
 
       function saveState(skipCloud) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderCacheVersion++;
           if (!skipCloud && typeof window.__cmScheduleCloudSync === 'function') {
             window.__cmScheduleCloudSync();
           }
           return true;
         } catch (e) {
-          showToast('Penyimpanan penuh! Hapus beberapa foto nota lama.');
+          showToast('Penyimpanan penuh! Kompres ulang atau hapus foto nota lama di Galeri.');
           return false;
         }
       }
@@ -2900,12 +3064,17 @@
       }
 
       function getVehicleExpenses(vehicleId) {
-        return state.expenses
+        var cacheKey = renderCacheVersion + ':' + (vehicleId || '');
+        if (vehExpenseCache.key === cacheKey) return vehExpenseCache.list;
+        var sorted = state.expenses
           .filter(function(e) { return e.vehicleId === vehicleId; })
           .sort(function(a, b) {
             if (b.date !== a.date) return b.date.localeCompare(a.date);
             return (b.odometer || 0) - (a.odometer || 0);
           });
+        vehExpenseCache.key = cacheKey;
+        vehExpenseCache.list = sorted;
+        return sorted;
       }
 
       function getVehicleReminders(vehicleId) {
@@ -2960,6 +3129,16 @@
         document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
       }
 
+      function renderTabIfDirty(tabName) {
+        if (!dirtyTabs[tabName]) return;
+        if (tabName === 'beranda') renderHomeTab();
+        else if (tabName === 'catatan') renderExpensesTab();
+        else if (tabName === 'pengingat') renderRemindersTab();
+        else if (tabName === 'laporan') renderReportTab();
+        else if (tabName === 'pengaturan') renderSettingsTab();
+        dirtyTabs[tabName] = false;
+      }
+
       // Global navigation function (used by Android back button handler)
       window.switchTab = function(tabName) {
         window.currentTab = tabName;
@@ -2981,11 +3160,11 @@
         document.getElementById('headerSubtitle').textContent = titles[tabName] || '';
         document.getElementById('fabBtn').classList.toggle('hidden', tabName !== 'beranda');
         window.scrollTo({ top: 0, behavior: 'auto' });
-        renderAll();
+        renderTabIfDirty(tabName);
       };
 
-      // Global lightbox close (used by Android back button handler)
-      window.openLightbox = function(dataUrl) {
+      // Global lightbox open/close (used by Android back button handler)
+      window.openLightbox = function(dataUrl, meta) {
         var safeUrl = sanitizeImageDataUrl(dataUrl);
         if (!safeUrl) {
           showToast('Format gambar tidak valid.');
@@ -2993,7 +3172,22 @@
         }
         var lb = document.getElementById('lightbox');
         var img = document.getElementById('lightboxImg');
+        var metaWrap = document.getElementById('lightboxMeta');
+        var titleEl = document.getElementById('lightboxCaptionTitle');
+        var subEl = document.getElementById('lightboxCaptionSub');
+        var editBtn = document.getElementById('lightboxEditBtn');
         img.src = safeUrl;
+        currentLightboxExpenseId = (meta && meta.expenseId) ? meta.expenseId : null;
+        if (meta && (meta.title || meta.subtitle)) {
+          titleEl.textContent = meta.title || 'Foto Nota';
+          var sizeTxt = getDataUrlFormat(safeUrl) + ' · ' + formatKb(estimateDataUrlBytes(safeUrl));
+          subEl.textContent = [meta.subtitle, sizeTxt].filter(Boolean).join(' · ');
+          editBtn.classList.toggle('hidden', !currentLightboxExpenseId);
+          metaWrap.classList.remove('hidden');
+        } else {
+          metaWrap.classList.add('hidden');
+          editBtn.classList.add('hidden');
+        }
         lb.classList.remove('hidden');
       };
 
@@ -3001,6 +3195,27 @@
         var lb = document.getElementById('lightbox');
         lb.classList.add('hidden');
         document.getElementById('lightboxImg').src = '';
+        currentLightboxExpenseId = null;
+      };
+
+      document.getElementById('lightboxEditBtn').addEventListener('click', function() {
+        var targetId = currentLightboxExpenseId;
+        window.closeLightbox();
+        window.closeModal('photoGalleryModal');
+        if (targetId) window.editExpense(targetId);
+      });
+
+      window.openExpensePhoto = function(id) {
+        var ex = state.expenses.find(function(x) { return x.id === id; });
+        if (!ex || !ex.photo) {
+          showToast('Foto nota tidak ditemukan.');
+          return;
+        }
+        window.openLightbox(ex.photo, {
+          expenseId: ex.id,
+          title: ex.title || ex.category || 'Foto Nota',
+          subtitle: [formatDateId(ex.date), formatRp(ex.amount)].filter(Boolean).join(' · ')
+        });
       };
 
       window.closeModal = function(id) {
@@ -3024,19 +3239,27 @@
         });
       }
 
-      // Render helpers
+      // Render helpers — build category filter chips once and toggle active state cleanly
       function renderCategoryChips() {
         var wrap = document.getElementById('categoryFilterChips');
-        wrap.innerHTML = CATEGORIES.map(function(cat) {
-          var cls = cat === activeCategoryFilter ? 'chip active' : 'chip';
-          return '<button type="button" class="' + cls + '" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
-        }).join('');
-        var chips = wrap.querySelectorAll('.chip');
-        for (var i = 0; i < chips.length; i++) {
-          chips[i].addEventListener('click', function() {
-            activeCategoryFilter = this.getAttribute('data-cat');
+        if (!wrap.dataset.built) {
+          wrap.innerHTML = CATEGORIES.map(function(cat) {
+            return '<button type="button" class="chip" data-cat="' + esc(cat) + '">' + esc(cat) + '</button>';
+          }).join('');
+          wrap.addEventListener('click', function(ev) {
+            var btn = ev.target && ev.target.closest ? ev.target.closest('button.chip[data-cat]') : null;
+            if (!btn) return;
+            var nextCat = btn.getAttribute('data-cat');
+            if (nextCat === activeCategoryFilter) return;
+            activeCategoryFilter = nextCat;
+            expenseVisibleLimit = EXPENSE_PAGE_SIZE;
             renderExpensesTab();
           });
+          wrap.dataset.built = '1';
+        }
+        var chips = wrap.querySelectorAll('.chip');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle('active', chips[i].getAttribute('data-cat') === activeCategoryFilter);
         }
       }
 
@@ -3050,10 +3273,11 @@
         if (!compact || safePhoto) {
           footer = '<div class="tx-footer">';
           if (safePhoto) {
-            footer += '<img class="tx-thumb" src="' + esc(safePhoto) + '" alt="Foto nota" data-photo-id="' + esc(e.id) + '">';
+            footer += '<img class="tx-thumb" loading="lazy" decoding="async" src="' + esc(safePhoto) + '" alt="Foto nota" data-photo-id="' + esc(e.id) + '" style="cursor:pointer;">';
           }
           if (!compact) {
             footer += '<div class="tx-actions">' +
+              (safePhoto ? '<button type="button" class="btn btn-secondary btn-sm" data-action="view-photo" data-id="' + esc(e.id) + '">Lihat Foto</button>' : '') +
               '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-expense" data-id="' + esc(e.id) + '">Edit</button>' +
               '<button type="button" class="btn btn-danger btn-sm" data-action="delete-expense" data-id="' + esc(e.id) + '">Hapus</button>' +
               '</div>';
@@ -3074,16 +3298,8 @@
         '</div>';
       }
 
-      function bindPhotoClicks(container) {
-        var imgs = container.querySelectorAll('.tx-thumb[data-photo-id]');
-        for (var i = 0; i < imgs.length; i++) {
-          imgs[i].addEventListener('click', function() {
-            var id = this.getAttribute('data-photo-id');
-            var ex = state.expenses.find(function(x) { return x.id === id; });
-            if (ex && ex.photo) window.openLightbox(ex.photo);
-          });
-        }
-      }
+      // Kept as a no-op helper because clicks are handled via a single delegated listener on document
+      function bindPhotoClicks() {}
 
       function reminderBadge(r, currentOdo) {
         if (r.done) return { cls: 'badge-neutral', text: 'Selesai' };
@@ -3209,12 +3425,31 @@
         renderCategoryChips();
         var v = getActiveVehicle();
         var container = document.getElementById('expensesList');
+        var moreWrap = document.getElementById('expensesLoadMoreWrap');
+        var moreBtn = document.getElementById('loadMoreExpensesBtn');
+        var galleryBtn = document.getElementById('openPhotoGalleryBtn');
         if (!v) {
           container.innerHTML = '<div class="empty-state"><strong>Belum ada kendaraan</strong>Tambahkan kendaraan di tab Setelan.</div>';
+          if (moreWrap) moreWrap.classList.add('hidden');
+          if (galleryBtn) galleryBtn.textContent = 'Galeri Foto';
           return;
         }
+        var vehExpenses = getVehicleExpenses(v.id);
+        var photoCount = 0;
+        for (var p = 0; p < vehExpenses.length; p++) {
+          if (vehExpenses[p].photo) photoCount++;
+        }
+        if (galleryBtn) {
+          galleryBtn.textContent = photoCount > 0 ? 'Galeri (' + photoCount + ')' : 'Galeri Foto';
+        }
         var q = (document.getElementById('searchExpense').value || '').trim().toLowerCase();
-        var list = getVehicleExpenses(v.id).filter(function(e) {
+        var searchKey = activeCategoryFilter + '|' + q;
+        if (v.id !== activeExpenseVehicleId || searchKey !== activeExpenseSearchKey) {
+          expenseVisibleLimit = EXPENSE_PAGE_SIZE;
+          activeExpenseVehicleId = v.id;
+          activeExpenseSearchKey = searchKey;
+        }
+        var list = vehExpenses.filter(function(e) {
           if (activeCategoryFilter !== 'Semua' && e.category !== activeCategoryFilter) return false;
           if (!q) return true;
           var hay = [e.title, e.category, e.note, e.amount, e.date].join(' ').toLowerCase();
@@ -3222,9 +3457,20 @@
         });
         var sum = list.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
         document.getElementById('expenseSummaryLabel').textContent = list.length + ' Catatan · ' + formatRp(sum);
-        container.innerHTML = list.length
-          ? list.map(function(e) { return expenseCardHtml(e, false); }).join('')
+        var visible = list.slice(0, expenseVisibleLimit);
+        container.innerHTML = visible.length
+          ? visible.map(function(e) { return expenseCardHtml(e, false); }).join('')
           : '<div class="empty-state"><strong>Catatan tidak ditemukan</strong>Coba ubah kata kunci atau tambah catatan baru.</div>';
+        if (moreWrap && moreBtn) {
+          var remaining = list.length - visible.length;
+          if (remaining > 0) {
+            var nextChunk = Math.min(EXPENSE_PAGE_SIZE, remaining);
+            moreBtn.textContent = 'Muat ' + nextChunk + ' lagi (sisa ' + remaining + ' catatan)';
+            moreWrap.classList.remove('hidden');
+          } else {
+            moreWrap.classList.add('hidden');
+          }
+        }
         bindPhotoClicks(container);
       }
 
@@ -3392,12 +3638,18 @@
         }).join('');
       }
 
-      function renderAll() {
-        renderHomeTab();
-        renderExpensesTab();
-        renderRemindersTab();
-        renderReportTab();
-        renderSettingsTab();
+      function renderAll(forceAll) {
+        markAllTabsDirty();
+        if (forceAll) {
+          renderHomeTab();
+          renderExpensesTab();
+          renderRemindersTab();
+          renderReportTab();
+          renderSettingsTab();
+          dirtyTabs = { beranda: false, catatan: false, pengingat: false, laporan: false, pengaturan: false };
+          return;
+        }
+        renderTabIfDirty(window.currentTab || 'beranda');
       }
 
       // Downloads via Blob (intercepted cleanly by MainActivity.kt AndroidBridge)
@@ -3432,6 +3684,7 @@
         document.getElementById('expNote').value = '';
         document.getElementById('expPhotoInput').value = '';
         document.getElementById('expPhotoFileName').textContent = 'Belum ada foto dipilih';
+        document.getElementById('expPhotoSizeInfo').textContent = '';
         pendingPhotoData = null;
         document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
         toggleLitersField();
@@ -3456,9 +3709,12 @@
           document.getElementById('expPhotoPreview').src = pendingPhotoData;
           document.getElementById('expPhotoPreviewWrap').classList.remove('hidden');
           document.getElementById('expPhotoFileName').textContent = 'Foto nota tersimpan';
+          document.getElementById('expPhotoSizeInfo').textContent =
+            getDataUrlFormat(pendingPhotoData) + ' · ' + formatKb(estimateDataUrlBytes(pendingPhotoData)) + ' · ketuk foto untuk perbesar';
         } else {
           document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
           document.getElementById('expPhotoFileName').textContent = 'Belum ada foto dipilih';
+          document.getElementById('expPhotoSizeInfo').textContent = '';
         }
         toggleLitersField();
         openModal('expenseModal');
@@ -3478,7 +3734,62 @@
         document.getElementById('expPhotoPreview').src = '';
         document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
         document.getElementById('expPhotoFileName').textContent = 'Belum ada foto dipilih';
+        document.getElementById('expPhotoSizeInfo').textContent = '';
       };
+
+      document.getElementById('expPhotoPreview').addEventListener('click', function() {
+        if (!pendingPhotoData) return;
+        window.openLightbox(pendingPhotoData, {
+          title: document.getElementById('expTitle').value.trim() || 'Pratinjau Foto Nota',
+          subtitle: document.getElementById('expDate').value ? formatDateId(document.getElementById('expDate').value) : ''
+        });
+      });
+
+      function encodeBestReceiptFormat(canvas, quality) {
+        var jpegUrl = canvas.toDataURL('image/jpeg', quality);
+        var best = jpegUrl;
+        try {
+          var webpUrl = canvas.toDataURL('image/webp', quality);
+          if (webpUrl && webpUrl.indexOf('data:image/webp;') === 0 && webpUrl.length < best.length) {
+            best = webpUrl;
+          }
+        } catch (err) {}
+        return best;
+      }
+
+      // Adaptive smart receipt compressor: keeps text crisp while targeting <= 60 KB binary
+      function compressReceiptImage(img, targetBytes) {
+        var limit = targetBytes || 60 * 1024;
+        var scales = [960, 760, 640];
+        var qualities = [0.68, 0.56, 0.44];
+        var bestUrl = '';
+        for (var s = 0; s < scales.length; s++) {
+          var maxDim = scales[s];
+          var w = img.width;
+          var h = img.height;
+          if (w <= 0 || h <= 0) return null;
+          if (w > maxDim || h > maxDim) {
+            var ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          for (var q = 0; q < qualities.length; q++) {
+            var candidate = encodeBestReceiptFormat(canvas, qualities[q]);
+            if (!bestUrl || candidate.length < bestUrl.length) bestUrl = candidate;
+            if (estimateDataUrlBytes(candidate) <= limit) {
+              return sanitizeImageDataUrl(candidate);
+            }
+          }
+        }
+        return sanitizeImageDataUrl(bestUrl);
+      }
 
       function toggleLitersField() {
         var isFuel = document.getElementById('expCategory').value === 'BBM';
@@ -3494,7 +3805,7 @@
 
       document.getElementById('expCategory').addEventListener('change', toggleLitersField);
 
-      // Compress image before storing in localStorage (allow safe raster formats only)
+      // Compress image adaptively before storing (keeps receipts crisp & lightweight for preview)
       document.getElementById('expPhotoInput').addEventListener('change', function(ev) {
         var file = ev.target.files && ev.target.files[0];
         if (!file) return;
@@ -3509,31 +3820,26 @@
           ev.target.value = '';
           return;
         }
+        var originalBytes = file.size;
         document.getElementById('expPhotoFileName').textContent = safeText(file.name || 'Foto dipilih', 40, false);
         var reader = new FileReader();
         reader.onload = function(loadEv) {
           var img = new Image();
           img.onload = function() {
-            var maxW = 1024;
-            var w = img.width;
-            var h = img.height;
-            if (w > maxW) {
-              h = Math.round((h * maxW) / w);
-              w = maxW;
-            }
-            var canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            var ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            var compressed = sanitizeImageDataUrl(canvas.toDataURL('image/jpeg', 0.72));
+            var compressed = compressReceiptImage(img, 60 * 1024);
             if (!compressed) {
               showToast('Gagal memproses foto nota.');
               return;
             }
+            var finalBytes = estimateDataUrlBytes(compressed);
+            var savedPct = originalBytes > finalBytes ? Math.round((1 - finalBytes / originalBytes) * 100) : 0;
             pendingPhotoData = compressed;
             document.getElementById('expPhotoPreview').src = pendingPhotoData;
             document.getElementById('expPhotoPreviewWrap').classList.remove('hidden');
+            document.getElementById('expPhotoSizeInfo').textContent =
+              'Terkompresi: ' + formatKb(finalBytes) + ' (' + getDataUrlFormat(compressed) +
+              (savedPct > 0 ? ' · hemat ' + savedPct + '% dari ' + formatKb(originalBytes) : '') +
+              ') · ketuk foto untuk perbesar';
           };
           img.onerror = function() {
             showToast('File gambar rusak atau tidak valid.');
@@ -3937,12 +4243,19 @@
 
       // Delegated listener for dynamic record actions (prevents inline JS attribute injection)
       document.addEventListener('click', function(ev) {
+        var photoTarget = ev.target && ev.target.closest ? ev.target.closest('[data-photo-id]') : null;
+        if (photoTarget) {
+          var photoId = photoTarget.getAttribute('data-photo-id');
+          if (photoId) window.openExpensePhoto(photoId);
+          return;
+        }
         var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-action][data-id]') : null;
         if (!btn) return;
         var action = btn.getAttribute('data-action');
         var id = btn.getAttribute('data-id');
         if (!id) return;
-        if (action === 'edit-expense') window.editExpense(id);
+        if (action === 'view-photo') window.openExpensePhoto(id);
+        else if (action === 'edit-expense') window.editExpense(id);
         else if (action === 'delete-expense') window.deleteExpense(id);
         else if (action === 'toggle-reminder') window.toggleReminderDone(id);
         else if (action === 'export-reminder-ics') window.exportSingleReminderIcs(id);
@@ -3954,8 +4267,119 @@
         else if (action === 'delete-contact') window.deleteContact(id);
       });
 
+      // Galeri Foto Nota (semua foto yang diupload untuk mobil aktif)
+      function renderPhotoGalleryModal() {
+        var v = getActiveVehicle();
+        var summaryEl = document.getElementById('photoGallerySummary');
+        var actionsEl = document.getElementById('photoGalleryActions');
+        var gridEl = document.getElementById('photoGalleryGrid');
+        var recompressBtn = document.getElementById('recompressAllPhotosBtn');
+        if (!v) {
+          summaryEl.textContent = 'Belum ada kendaraan';
+          actionsEl.classList.add('hidden');
+          gridEl.innerHTML = '<div class="empty-state"><strong>Belum ada foto</strong>Tambahkan kendaraan terlebih dahulu.</div>';
+          return;
+        }
+        var items = getVehicleExpenses(v.id).filter(function(e) { return Boolean(sanitizeImageDataUrl(e.photo)); });
+        var totalBytes = 0;
+        var heavyCount = 0;
+        for (var i = 0; i < items.length; i++) {
+          var b = estimateDataUrlBytes(items[i].photo);
+          totalBytes += b;
+          if (b > 70 * 1024) heavyCount++;
+        }
+        summaryEl.textContent = items.length > 0
+          ? items.length + ' foto nota · Total ±' + formatKb(totalBytes) + ' (siap preview offline)'
+          : 'Belum ada foto nota yang diunggah';
+        if (heavyCount > 0) {
+          recompressBtn.textContent = 'Kompres Ulang ' + heavyCount + ' Foto Besar (>70 KB)';
+          actionsEl.classList.remove('hidden');
+        } else {
+          actionsEl.classList.add('hidden');
+        }
+        if (!items.length) {
+          gridEl.innerHTML = '<div class="empty-state"><strong>Galeri masih kosong</strong>Unggah foto struk saat menambah catatan BBM atau servis.</div>';
+          return;
+        }
+        gridEl.innerHTML = '<div class="gallery-grid">' + items.map(function(e) {
+          var safePhoto = sanitizeImageDataUrl(e.photo);
+          var sz = formatKb(estimateDataUrlBytes(safePhoto));
+          var fmt = getDataUrlFormat(safePhoto);
+          return '<button type="button" class="gallery-tile" data-photo-id="' + esc(e.id) + '">' +
+            '<img src="' + esc(safePhoto) + '" alt="' + esc(e.title || 'Foto nota') + '" loading="lazy" decoding="async">' +
+            '<div class="gallery-tile-body">' +
+              '<div class="gallery-tile-title">' + esc(e.title || e.category) + '</div>' +
+              '<div class="gallery-tile-meta">' + esc(formatDateId(e.date)) + ' · ' + esc(fmt) + ' ' + esc(sz) + '</div>' +
+            '</div>' +
+          '</button>';
+        }).join('') + '</div>';
+      }
+
+      window.openPhotoGalleryModal = function() {
+        renderPhotoGalleryModal();
+        openModal('photoGalleryModal');
+      };
+
+      document.getElementById('openPhotoGalleryBtn').addEventListener('click', window.openPhotoGalleryModal);
+
+      document.getElementById('recompressAllPhotosBtn').addEventListener('click', function() {
+        var v = getActiveVehicle();
+        if (!v) return;
+        var targets = getVehicleExpenses(v.id).filter(function(e) {
+          return e.photo && estimateDataUrlBytes(e.photo) > 70 * 1024;
+        });
+        if (!targets.length) {
+          showToast('Semua foto sudah ringan.');
+          return;
+        }
+        var btn = this;
+        btn.disabled = true;
+        btn.textContent = 'Mengompres ' + targets.length + ' foto...';
+        var done = 0;
+        var savedBytes = 0;
+        var idx = 0;
+
+        function next() {
+          if (idx >= targets.length) {
+            btn.disabled = false;
+            saveState();
+            renderPhotoGalleryModal();
+            renderAll();
+            showToast(done > 0 ? done + ' foto dikompres (hemat ' + formatKb(savedBytes) + ')!' : 'Foto sudah optimal.');
+            return;
+          }
+          var exp = targets[idx++];
+          var oldBytes = estimateDataUrlBytes(exp.photo);
+          var img = new Image();
+          img.onload = function() {
+            var res = compressReceiptImage(img, 60 * 1024);
+            if (res) {
+              var newBytes = estimateDataUrlBytes(res);
+              if (newBytes < oldBytes) {
+                exp.photo = res;
+                done++;
+                savedBytes += (oldBytes - newBytes);
+              }
+            }
+            next();
+          };
+          img.onerror = function() { next(); };
+          img.src = exp.photo;
+        }
+        next();
+      });
+
+      document.getElementById('loadMoreExpensesBtn').addEventListener('click', function() {
+        expenseVisibleLimit += EXPENSE_PAGE_SIZE;
+        renderExpensesTab();
+      });
+
       // Wire events
-      document.getElementById('searchExpense').addEventListener('input', renderExpensesTab);
+      var debouncedExpenseSearch = debounce(function() {
+        expenseVisibleLimit = EXPENSE_PAGE_SIZE;
+        renderExpensesTab();
+      }, 150);
+      document.getElementById('searchExpense').addEventListener('input', debouncedExpenseSearch);
       document.getElementById('reportPeriod').addEventListener('change', renderReportTab);
       document.getElementById('themeToggleBtn').addEventListener('click', function() {
         applyTheme(state.theme === 'dark' ? 'light' : 'dark');
@@ -4209,7 +4633,7 @@
           if (btn) btn.classList.remove('hidden');
         });
       });
-      document.getElementById('searchTollContact').addEventListener('input', renderTollDirectory);
+      document.getElementById('searchTollContact').addEventListener('input', debounce(renderTollDirectory, 120));
 
       // ===== Fitur Kekinian v3: Budget Bulanan, Skor Kesehatan, Quick-Log BBM/EV (Auto-Update Harga) & Car Wrapped =====
       var AMOUNT_PRESETS = [50000, 100000, 200000, 300000];
