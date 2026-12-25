@@ -6,7 +6,7 @@
   <meta name="description" content="Catat Mobilku — Aplikasi pencatat pengeluaran, BBM, servis, pengingat perawatan, dan kontak darurat mobil offline.">
   <meta name="theme-color" content="#FFFFFF" id="metaThemeColor">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com wss://*.firebaseio.com; frame-src https://catat-mobilku-2026.firebaseapp.com https://accounts.google.com; form-action 'none'; base-uri 'none'; object-src 'none';">
   <title>Catat Mobilku</title>
   <style>
     :root {
@@ -1535,17 +1535,37 @@
           </div>
         </div>
 
-        <div class="card">
+        <div class="card" id="cloudAuthCard">
           <div class="section-head" style="margin-top:0;">
             <h3 class="section-title">Akun Google &amp; Sinkronisasi Cloud</h3>
-            <span class="badge badge-warn">Menunggu Setup</span>
+            <span class="badge badge-neutral" id="cloudStatusBadge">Belum Login</span>
           </div>
-          <div style="font-size:13px;color:var(--text-secondary);">
-            Penyimpanan cloud lintas perangkat akan menggunakan <strong>Firebase Auth (Google Sign-In)</strong> + <strong>Cloud Firestore</strong> setelah project Google Cloud Anda dikonfigurasi.
+          <div id="cloudSignedOutBox">
+            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">
+              Masuk dengan akun Google untuk mencadangkan dan menyinkronkan riwayat lengkap (kendaraan, transaksi, pengingat, &amp; kontak kustom) ke Cloud Firestore (<code>catat-mobilku-db</code>).
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-primary" type="button" id="googleSignInBtn">Masuk dengan Google</button>
+              <a class="btn btn-secondary hidden" id="openBrowserSignInLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Buka di Browser untuk Login</a>
+            </div>
+            <div class="cloud-note hidden" id="cloudAuthNote"></div>
           </div>
-          <div class="cloud-note">
-            Sementara itu, seluruh riwayat tetap aman tersimpan secara lokal di perangkat dan bisa dicadangkan kapan saja melalui menu <strong>Backup / Restore JSON</strong> di bawah.
+          <div id="cloudSignedInBox" class="hidden">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <img id="cloudUserAvatar" src="" alt="Foto profil" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid var(--border);display:none;">
+              <div style="min-width:0;flex:1;">
+                <div style="font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="cloudUserName">-</div>
+                <div style="font-size:12px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="cloudUserEmail">-</div>
+              </div>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;" id="cloudLastSyncText">Foto nota tetap tersimpan lokal di perangkat; seluruh riwayat tersinkron aman ke cloud.</div>
+            <div class="btn-row">
+              <button class="btn btn-primary btn-sm" type="button" id="cloudSyncNowBtn">Sinkronkan Sekarang</button>
+              <button class="btn btn-secondary btn-sm" type="button" id="cloudPullBtn">Muat dari Cloud</button>
+              <button class="btn btn-danger btn-sm" type="button" id="googleSignOutBtn">Keluar</button>
+            </div>
           </div>
+          <div class="cloud-note hidden" id="cloudErrorBox" role="alert" style="background:var(--danger-soft);color:var(--danger);"></div>
         </div>
 
         <div class="card">
@@ -2236,9 +2256,12 @@
 
       var state = loadState();
 
-      function saveState() {
+      function saveState(skipCloud) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (!skipCloud && typeof window.__cmScheduleCloudSync === 'function') {
+            window.__cmScheduleCloudSync();
+          }
           return true;
         } catch (e) {
           showToast('Penyimpanan penuh! Hapus beberapa foto nota lama.');
@@ -3530,10 +3553,575 @@
       });
       document.getElementById('searchTollContact').addEventListener('input', renderTollDirectory);
 
+      // Internal bridge for optional Firebase Auth & Firestore Cloud Sync module
+      window.__cmApp = {
+        getState: function() { return state; },
+        applyCloudState: function(nextRaw) {
+          var photoById = {};
+          (state.expenses || []).forEach(function(e) {
+            if (e.id && e.photo) photoById[e.id] = e.photo;
+          });
+          var merged = sanitizeImportedState(nextRaw);
+          merged.expenses.forEach(function(e) {
+            if (!e.photo && photoById[e.id]) e.photo = photoById[e.id];
+          });
+          // Keep preset emergency/toll contacts merged alongside user's custom contacts
+          var presets = defaultState().contacts;
+          var custom = merged.contacts.filter(function(c) { return !c.preset; });
+          merged.contacts = presets.concat(custom);
+          state = merged;
+          applyTheme(state.theme || 'light');
+          saveState(true);
+          renderAll();
+        },
+        showToast: showToast,
+        sanitizeId: sanitizeId,
+        sanitizeDate: sanitizeDate,
+        safeText: safeText,
+        safeNumber: safeNumber
+      };
+
       // Boot
       applyTheme(state.theme || 'light');
       renderAll();
     })();
+  </script>
+
+  <!-- Firebase Auth (Google Sign-In) & Cloud Firestore Sync (offline-resilient) -->
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAAyqrDUNcm8aO6X5tRwqxojreN_HFESUc",
+      appId: "1:1046053454662:web:08dc3e0eb1e3588cd55b47",
+      authDomain: "catat-mobilku-2026.firebaseapp.com",
+      measurementId: "G-HQZVLN93VD",
+      messagingSenderId: "1046053454662",
+      projectId: "catat-mobilku-2026",
+      projectNumber: "1046053454662",
+      storageBucket: "catat-mobilku-2026.firebasestorage.app",
+      version: "2",
+      firestoreDatabaseId: "catat-mobilku-db"
+    };
+    const WEB_LOGIN_URL = "https://catat-mobilku-2026.firebaseapp.com";
+    const ALLOWED_CATEGORIES = ['BBM', 'Servis', 'Ganti Oli', 'Pajak/STNK', 'Parkir & Tol', 'Asuransi', 'Ban/Aki', 'Uji Emisi', 'Lainnya'];
+    const ALLOWED_FUELS = ['Bensin', 'Solar', 'Hybrid', 'Listrik'];
+    const DATE_RE = /^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
+    const ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+
+    const badgeEl = document.getElementById('cloudStatusBadge');
+    const signedOutBox = document.getElementById('cloudSignedOutBox');
+    const signedInBox = document.getElementById('cloudSignedInBox');
+    const noteEl = document.getElementById('cloudAuthNote');
+    const errEl = document.getElementById('cloudErrorBox');
+    const lastSyncEl = document.getElementById('cloudLastSyncText');
+    const signInBtn = document.getElementById('googleSignInBtn');
+    const signOutBtn = document.getElementById('googleSignOutBtn');
+    const syncNowBtn = document.getElementById('cloudSyncNowBtn');
+    const pullBtn = document.getElementById('cloudPullBtn');
+    const openBrowserLink = document.getElementById('openBrowserSignInLink');
+    const avatarEl = document.getElementById('cloudUserAvatar');
+    const nameEl = document.getElementById('cloudUserName');
+    const emailEl = document.getElementById('cloudUserEmail');
+
+    function setBadge(text, cls) {
+      if (!badgeEl) return;
+      badgeEl.textContent = text;
+      badgeEl.className = 'badge ' + cls;
+    }
+
+    function showErr(msg) {
+      if (!errEl) return;
+      if (!msg) {
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+        return;
+      }
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+
+    function showNote(msg) {
+      if (!noteEl) return;
+      if (!msg) {
+        noteEl.classList.add('hidden');
+        noteEl.textContent = '';
+        return;
+      }
+      noteEl.textContent = msg;
+      noteEl.classList.remove('hidden');
+    }
+
+    function safeAvatarUrl(url) {
+      if (typeof url !== 'string' || !url || url.length > 2048) return '';
+      if (/^https:\/\/[^ /]+(\/.*)?$/.test(url) && !/ /.test(url)) return url;
+      return '';
+    }
+
+    function validId(val, prefix) {
+      const s = String(val == null ? '' : val);
+      return ID_RE.test(s) ? s : window.__cmApp.sanitizeId(s, prefix);
+    }
+
+    function cleanIsoDate(val, fallback) {
+      const s = String(val == null ? '' : val).trim();
+      return DATE_RE.test(s) ? s : fallback;
+    }
+
+    function cleanPhone(val) {
+      const s = String(val == null ? '' : val).replace(/[^0-9+*# -]/g, '').trim().slice(0, 30);
+      return /[0-9]/.test(s) ? s : '';
+    }
+
+    const isAndroidWebView = Boolean(window.AndroidBridge);
+    const isEmbeddedFrame = (() => {
+      try { return window.self !== window.top; } catch { return true; }
+    })();
+
+    const standaloneUrl = (() => {
+      try {
+        const u = new URL(window.location.href);
+        if (u.protocol === 'http:' || u.protocol === 'https:') {
+          if (u.hostname === '127.0.0.1') u.hostname = 'localhost';
+          if (u.hostname !== 'appassets.androidplatform.net') return u.toString();
+        }
+      } catch {}
+      return WEB_LOGIN_URL;
+    })();
+
+    function showOpenBrowserFallback(reason) {
+      showNote(reason);
+      if (openBrowserLink) {
+        openBrowserLink.href = standaloneUrl;
+        openBrowserLink.classList.remove('hidden');
+      }
+    }
+
+    if (isAndroidWebView) {
+      showOpenBrowserFallback('Google memblokir popup login langsung di dalam Android WebView. Gunakan versi browser untuk masuk & menyinkronkan riwayat ke cloud, atau pakai Backup / Restore JSON di aplikasi.');
+    }
+
+    let auth = null;
+    let db = null;
+    let sdk = null;
+    let currentUser = null;
+    let syncTimer = null;
+    let isSyncing = false;
+    let createdAtCache = new Map();
+
+    function handleFirestoreError(error, operationType, path) {
+      const u = auth ? auth.currentUser : null;
+      const errInfo = {
+        error: error instanceof Error ? error.message : String(error),
+        operationType,
+        path,
+        authInfo: {
+          userId: u ? u.uid : null,
+          email: u ? u.email : null,
+          emailVerified: u ? u.emailVerified : null,
+          isAnonymous: u ? u.isAnonymous : null,
+          tenantId: u ? u.tenantId : null,
+          providerInfo: u && Array.isArray(u.providerData)
+            ? u.providerData.map((p) => ({ providerId: p.providerId, email: p.email }))
+            : []
+        }
+      };
+      console.error('Firestore Error: ', JSON.stringify(errInfo));
+      showErr('Gagal sinkronisasi Firestore (' + operationType + ' ' + path + '): ' + errInfo.error);
+      throw new Error(JSON.stringify(errInfo));
+    }
+
+    function isoNow() {
+      return new Date().toISOString();
+    }
+
+    function getCreatedAt(key, now) {
+      if (!createdAtCache.has(key)) createdAtCache.set(key, now);
+      return createdAtCache.get(key);
+    }
+
+    async function fetchUserCollection(collName, uid) {
+      const path = collName;
+      try {
+        const q = sdk.query(sdk.collection(db, collName), sdk.where('ownerId', '==', uid));
+        const snap = await sdk.getDocs(q);
+        const rows = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data && typeof data.createdAt === 'string') {
+            createdAtCache.set(collName + '/' + docSnap.id, data.createdAt);
+          }
+          rows.push({ id: docSnap.id, data });
+        });
+        return rows;
+      } catch (err) {
+        handleFirestoreError(err, 'list', path);
+      }
+    }
+
+    async function pullFromCloud(silent) {
+      if (!currentUser || !db || !sdk) return;
+      const uid = currentUser.uid;
+      setBadge('Memuat...', 'badge-info');
+      showErr('');
+      try {
+        let profile = null;
+        try {
+          const pSnap = await sdk.getDoc(sdk.doc(db, 'users', uid));
+          if (pSnap.exists()) {
+            profile = pSnap.data();
+            if (profile.createdAt) createdAtCache.set('users/' + uid, profile.createdAt);
+          }
+        } catch (err) {
+          // A missing /users/{uid} doc denies get in rules — treat as new user profile cleanly
+          if (!(err && err.code === 'permission-denied')) {
+            handleFirestoreError(err, 'get', 'users/' + uid);
+          }
+        }
+
+        const [vehRows, expRows, remRows, conRows] = await Promise.all([
+          fetchUserCollection('vehicles', uid),
+          fetchUserCollection('expenses', uid),
+          fetchUserCollection('reminders', uid),
+          fetchUserCollection('contacts', uid)
+        ]);
+
+        if (!vehRows.length && !expRows.length && !remRows.length && !conRows.length) {
+          if (!silent) {
+            window.__cmApp.showToast('Cloud masih kosong — mengunggah riwayat lokal...');
+          }
+          await pushToCloud(true);
+          return;
+        }
+
+        const vehicles = vehRows.map((r) => ({
+          id: r.data.id || r.id,
+          name: r.data.name,
+          plate: r.data.plate,
+          year: r.data.year != null ? r.data.year : null,
+          odometer: r.data.odometer || 0,
+          fuel: r.data.fuel || 'Bensin'
+        }));
+        const expenses = expRows.map((r) => ({
+          id: r.data.id || r.id,
+          vehicleId: r.data.vehicleId,
+          date: r.data.date,
+          category: r.data.category,
+          title: r.data.title,
+          amount: r.data.amount || 0,
+          odometer: r.data.odometer != null ? r.data.odometer : null,
+          liters: r.data.liters != null ? r.data.liters : null,
+          note: r.data.note || '',
+          photo: null
+        }));
+        const reminders = remRows.map((r) => ({
+          id: r.data.id || r.id,
+          vehicleId: r.data.vehicleId,
+          title: r.data.title,
+          category: r.data.category,
+          dueDate: r.data.dueDate || '',
+          dueOdo: r.data.dueOdo != null ? r.data.dueOdo : null,
+          note: r.data.note || '',
+          done: Boolean(r.data.done)
+        }));
+        const contacts = conRows.map((r) => ({
+          id: r.data.id || r.id,
+          name: r.data.name,
+          phone: r.data.phone,
+          role: r.data.role || '',
+          preset: false
+        }));
+
+        window.__cmApp.applyCloudState({
+          theme: profile && profile.theme === 'dark' ? 'dark' : (window.__cmApp.getState().theme || 'light'),
+          activeVehicleId: profile && profile.activeVehicleId ? profile.activeVehicleId : (vehicles[0] ? vehicles[0].id : null),
+          vehicles,
+          expenses,
+          reminders,
+          contacts
+        });
+
+        setBadge('Tersinkron', 'badge-ok');
+        if (lastSyncEl) {
+          lastSyncEl.textContent = 'Terakhir dimuat dari cloud: ' + new Date().toLocaleTimeString('id-ID') + ' · Foto nota disimpan lokal.';
+        }
+        if (!silent) window.__cmApp.showToast('Riwayat berhasil dimuat dari Cloud!');
+      } catch {
+        setBadge('Gagal Sync', 'badge-danger');
+      }
+    }
+
+    async function commitOpsInBatches(ops) {
+      const CHUNK = 400;
+      for (let i = 0; i < ops.length; i += CHUNK) {
+        const batch = sdk.writeBatch(db);
+        const slice = ops.slice(i, i + CHUNK);
+        for (const op of slice) {
+          if (op.type === 'set') batch.set(op.ref, op.data);
+          else if (op.type === 'delete') batch.delete(op.ref);
+        }
+        await batch.commit();
+      }
+    }
+
+    async function pushToCloud(silent) {
+      if (!currentUser || !db || !sdk || isSyncing) return;
+      isSyncing = true;
+      setBadge('Menyimpan...', 'badge-info');
+      showErr('');
+      const uid = currentUser.uid;
+      const now = isoNow();
+      try {
+        const st = window.__cmApp.getState();
+        const vehicles = Array.isArray(st.vehicles) ? st.vehicles.slice(0, 50) : [];
+        const expenses = Array.isArray(st.expenses) ? st.expenses.slice(0, 2000) : [];
+        const reminders = Array.isArray(st.reminders) ? st.reminders.slice(0, 500) : [];
+        const customContacts = (Array.isArray(st.contacts) ? st.contacts : [])
+          .filter((c) => !c.preset && cleanPhone(c.phone))
+          .slice(0, 200);
+
+        // Fetch existing cloud IDs so deleted local items are also removed cleanly
+        const [exVeh, exExp, exRem, exCon] = await Promise.all([
+          fetchUserCollection('vehicles', uid),
+          fetchUserCollection('expenses', uid),
+          fetchUserCollection('reminders', uid),
+          fetchUserCollection('contacts', uid)
+        ]);
+
+        const ops = [];
+        const vehIdSet = new Set();
+
+        // 1. Write vehicles FIRST so ownsVehicle() existsAfter/getAfter passes in the batch
+        for (const v of vehicles) {
+          const vid = validId(v.id, 'veh');
+          vehIdSet.add(vid);
+          const docData = {
+            id: vid,
+            ownerId: uid,
+            name: window.__cmApp.safeText(v.name, 80, false) || 'Mobil',
+            plate: window.__cmApp.safeText(v.plate, 20, false).toUpperCase() || '-',
+            odometer: Math.round(window.__cmApp.safeNumber(v.odometer, 0, 10000000)),
+            fuel: ALLOWED_FUELS.includes(v.fuel) ? v.fuel : 'Bensin',
+            createdAt: getCreatedAt('vehicles/' + vid, now),
+            updatedAt: now
+          };
+          const yr = Number(v.year);
+          if (Number.isFinite(yr) && yr >= 1950 && yr <= 2040) {
+            docData.year = Math.round(yr);
+          }
+          ops.push({ type: 'set', ref: sdk.doc(db, 'vehicles', vid), data: docData });
+        }
+
+        const expIdSet = new Set();
+        for (const e of expenses) {
+          const vid = validId(e.vehicleId, 'veh');
+          if (!vehIdSet.has(vid)) continue;
+          const eid = validId(e.id, 'exp');
+          expIdSet.add(eid);
+          const docData = {
+            id: eid,
+            ownerId: uid,
+            vehicleId: vid,
+            date: cleanIsoDate(e.date, now.slice(0, 10)),
+            category: ALLOWED_CATEGORIES.includes(e.category) ? e.category : 'Lainnya',
+            title: window.__cmApp.safeText(e.title, 120, false) || 'Catatan',
+            amount: window.__cmApp.safeNumber(e.amount, 0, 10000000000),
+            hasPhoto: Boolean(e.photo),
+            createdAt: getCreatedAt('expenses/' + eid, now),
+            updatedAt: now
+          };
+          if (e.odometer != null && e.odometer !== '') {
+            docData.odometer = Math.round(window.__cmApp.safeNumber(e.odometer, 0, 10000000));
+          }
+          if (e.liters != null && e.liters !== '') {
+            docData.liters = window.__cmApp.safeNumber(e.liters, 0, 2000);
+          }
+          const note = window.__cmApp.safeText(e.note, 1000, true);
+          if (note) docData.note = note;
+          ops.push({ type: 'set', ref: sdk.doc(db, 'expenses', eid), data: docData });
+        }
+
+        const remIdSet = new Set();
+        for (const r of reminders) {
+          const vid = validId(r.vehicleId, 'veh');
+          if (!vehIdSet.has(vid)) continue;
+          const rid = validId(r.id, 'rem');
+          remIdSet.add(rid);
+          const docData = {
+            id: rid,
+            ownerId: uid,
+            vehicleId: vid,
+            title: window.__cmApp.safeText(r.title, 120, false) || 'Pengingat',
+            category: ALLOWED_CATEGORIES.includes(r.category) ? r.category : 'Lainnya',
+            dueDate: r.dueDate ? cleanIsoDate(r.dueDate, '') : '',
+            done: Boolean(r.done),
+            createdAt: getCreatedAt('reminders/' + rid, now),
+            updatedAt: now
+          };
+          if (r.dueOdo != null && r.dueOdo !== '') {
+            docData.dueOdo = Math.round(window.__cmApp.safeNumber(r.dueOdo, 0, 10000000));
+          }
+          const note = window.__cmApp.safeText(r.note, 500, true);
+          if (note) docData.note = note;
+          ops.push({ type: 'set', ref: sdk.doc(db, 'reminders', rid), data: docData });
+        }
+
+        const conIdSet = new Set();
+        for (const c of customContacts) {
+          const cid = validId(c.id, 'con');
+          const phone = cleanPhone(c.phone);
+          if (!phone) continue;
+          conIdSet.add(cid);
+          const docData = {
+            id: cid,
+            ownerId: uid,
+            name: window.__cmApp.safeText(c.name, 80, false) || 'Kontak',
+            phone,
+            role: window.__cmApp.safeText(c.role, 80, false),
+            createdAt: getCreatedAt('contacts/' + cid, now),
+            updatedAt: now
+          };
+          ops.push({ type: 'set', ref: sdk.doc(db, 'contacts', cid), data: docData });
+        }
+
+        const activeVid = st.activeVehicleId && vehIdSet.has(validId(st.activeVehicleId, 'veh'))
+          ? validId(st.activeVehicleId, 'veh')
+          : (vehicles[0] ? validId(vehicles[0].id, 'veh') : '');
+        const userData = {
+          uid,
+          displayName: window.__cmApp.safeText(currentUser.displayName || '', 100, false),
+          photoURL: safeAvatarUrl(currentUser.photoURL || ''),
+          activeVehicleId: activeVid,
+          theme: st.theme === 'dark' ? 'dark' : 'light',
+          createdAt: getCreatedAt('users/' + uid, now),
+          updatedAt: now
+        };
+        ops.push({ type: 'set', ref: sdk.doc(db, 'users', uid), data: userData });
+
+        // Delete removed child docs before removing parent vehicles
+        for (const r of exExp) if (!expIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'expenses', r.id) });
+        for (const r of exRem) if (!remIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'reminders', r.id) });
+        for (const r of exCon) if (!conIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'contacts', r.id) });
+        for (const r of exVeh) if (!vehIdSet.has(r.id)) ops.push({ type: 'delete', ref: sdk.doc(db, 'vehicles', r.id) });
+
+        await commitOpsInBatches(ops);
+
+        setBadge('Tersinkron', 'badge-ok');
+        if (lastSyncEl) {
+          lastSyncEl.textContent = 'Tersinkron ke Cloud: ' + new Date().toLocaleTimeString('id-ID') +
+            ' (' + vehicles.length + ' mobil, ' + expenses.length + ' catatan, ' + reminders.length + ' pengingat).';
+        }
+        if (!silent) window.__cmApp.showToast('Riwayat berhasil disimpan ke Cloud!');
+      } catch (err) {
+        setBadge('Gagal Sync', 'badge-danger');
+        if (!err || !String(err.message || '').startsWith('{')) {
+          handleFirestoreError(err, 'write', 'catat-mobilku-db');
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    window.__cmScheduleCloudSync = function() {
+      if (!currentUser || !db || !sdk) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => { pushToCloud(true); }, 1500);
+    };
+
+    async function initFirebase() {
+      if (isAndroidWebView) {
+        setBadge('Offline / APK', 'badge-warn');
+        return;
+      }
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        sdk = { ...authMod, ...fsMod };
+        const app = appMod.initializeApp(FIREBASE_CONFIG);
+        auth = authMod.getAuth(app);
+        db = fsMod.getFirestore(app, FIREBASE_CONFIG.firestoreDatabaseId);
+
+        authMod.onAuthStateChanged(auth, async (user) => {
+          currentUser = user || null;
+          if (!user) {
+            signedInBox.classList.add('hidden');
+            signedOutBox.classList.remove('hidden');
+            setBadge('Belum Login', 'badge-neutral');
+            createdAtCache.clear();
+            return;
+          }
+          signedOutBox.classList.add('hidden');
+          signedInBox.classList.remove('hidden');
+          nameEl.textContent = user.displayName || 'Pengguna Google';
+          emailEl.textContent = user.email || '';
+          const av = safeAvatarUrl(user.photoURL || '');
+          if (av) {
+            avatarEl.src = av;
+            avatarEl.style.display = 'block';
+          } else {
+            avatarEl.style.display = 'none';
+          }
+          showNote('');
+          showErr('');
+          await pullFromCloud(true);
+        });
+      } catch (err) {
+        setBadge('Mode Offline', 'badge-neutral');
+        showNote('Tidak dapat memuat layanan Firebase (kemungkinan sedang offline). Semua fitur lokal tetap aktif.');
+      }
+    }
+
+    if (signInBtn) {
+      signInBtn.addEventListener('click', async () => {
+        showErr('');
+        if (isAndroidWebView) {
+          showOpenBrowserFallback('Google memblokir login popup di dalam Android WebView. Silakan buka di browser untuk masuk dengan Google.');
+          return;
+        }
+        try {
+          const curUrl = new URL(window.location.href);
+          if (curUrl.hostname === '127.0.0.1') {
+            curUrl.hostname = 'localhost';
+            window.location.replace(curUrl.toString());
+            return;
+          }
+        } catch {}
+        if (!auth || !sdk) {
+          showErr('Firebase Auth belum siap. Pastikan koneksi internet aktif lalu muat ulang halaman.');
+          return;
+        }
+        if (isEmbeddedFrame) {
+          showOpenBrowserFallback('Login Google tidak dapat berjalan di dalam frame preview. Klik tombol "Buka di Browser untuk Login".');
+        }
+        try {
+          const provider = new sdk.GoogleAuthProvider();
+          await sdk.signInWithPopup(auth, provider);
+          window.__cmApp.showToast('Berhasil masuk dengan Google!');
+        } catch (err) {
+          const code = err && err.code ? err.code : '';
+          if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/unauthorized-domain') {
+            showOpenBrowserFallback('Popup login diblokir atau domain belum diizinkan (' + code + '). Coba buka di browser penuh.');
+          } else {
+            showErr('Gagal login Google: ' + (err && err.message ? err.message : code));
+          }
+        }
+      });
+    }
+
+    if (signOutBtn) {
+      signOutBtn.addEventListener('click', async () => {
+        if (!auth || !sdk) return;
+        clearTimeout(syncTimer);
+        await sdk.signOut(auth);
+        window.__cmApp.showToast('Berhasil keluar dari akun Google.');
+      });
+    }
+
+    if (syncNowBtn) syncNowBtn.addEventListener('click', () => { pushToCloud(false); });
+    if (pullBtn) pullBtn.addEventListener('click', () => { pullFromCloud(false); });
+
+    initFirebase();
   </script>
 </body>
 </html>

@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user preferences and active vehicle state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID", "maxLength": 128 },
+        "displayName": { "type": "string", "description": "Display name", "maxLength": 100 },
+        "photoURL": { "type": "string", "description": "Optional profile avatar URL", "maxLength": 2048 },
+        "activeVehicleId": { "type": "string", "description": "Active vehicle document ID", "maxLength": 64 },
+        "theme": { "type": "string", "description": "UI theme (light or dark)", "maxLength": 10 },
+        "createdAt": { "type": "string", "description": "ISO timestamp", "maxLength": 40 },
+        "updatedAt": { "type": "string", "description": "ISO timestamp", "maxLength": 40 }
+      },
+      "required": ["uid", "theme", "createdAt", "updatedAt"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "A user-owned car tracked in Catat Mobilku.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "plate": { "type": "string", "maxLength": 20 },
+        "year": { "type": "number" },
+        "odometer": { "type": "number" },
+        "fuel": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "ownerId", "name", "plate", "odometer", "fuel", "createdAt", "updatedAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Fuel, service, tax, parking/toll, or maintenance record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "vehicleId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "category": { "type": "string", "maxLength": 30 },
+        "title": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "odometer": { "type": "number" },
+        "liters": { "type": "number" },
+        "note": { "type": "string", "maxLength": 1000 },
+        "hasPhoto": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "ownerId", "vehicleId", "date", "category", "title", "amount", "hasPhoto", "createdAt", "updatedAt"]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Upcoming or completed maintenance/tax reminder.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "vehicleId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 30 },
+        "dueDate": { "type": "string", "maxLength": 10 },
+        "dueOdo": { "type": "number" },
+        "note": { "type": "string", "maxLength": 500 },
+        "done": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "ownerId", "vehicleId", "title", "category", "done", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Custom Emergency Contact",
+      "description": "User-saved personal workshop, towing, or insurance contact.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "role": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["id", "ownerId", "name", "phone", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Owner-only user preferences and active vehicle pointer."
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": "Vehicle",
+      "description": "Owner-only vehicles."
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Owner-only vehicle expense records."
+    },
+    "/reminders/{reminderId}": {
+      "schema": "Reminder",
+      "description": "Owner-only vehicle maintenance and tax reminders."
+    },
+    "/contacts/{contactId}": {
+      "schema": "Contact",
+      "description": "Owner-only custom workshop and emergency contacts."
+    }
+  }
+}

@@ -1,0 +1,218 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   /users/{userId} (docId == request.auth.uid) -> uid: string (immutable), displayName: string (optional, <= 100),
+//     photoURL: string (optional, https URL <= 2048), activeVehicleId: string (optional, '' or owned vehicleId <= 64),
+//     theme: 'light' | 'dark', createdAt: string (immutable, ISO-8601), updatedAt: string (ISO-8601)
+//   /vehicles/{vehicleId} -> id: string (immutable, == vehicleId), ownerId: string (immutable, == request.auth.uid),
+//     name: string (1..80), plate: string (1..20), year: int (optional, 1950..2040),
+//     odometer: number (0..10000000), fuel: enum ('Bensin'|'Solar'|'Hybrid'|'Listrik'),
+//     createdAt: string (immutable, ISO-8601), updatedAt: string (ISO-8601)
+//   /expenses/{expenseId} -> id: string (immutable, == expenseId), ownerId: string (immutable, == request.auth.uid),
+//     vehicleId: string (immutable, owned vehicleId), date: string (YYYY-MM-DD), category: enum,
+//     title: string (1..120), amount: number (0..10000000000), odometer: number (optional, 0..10000000),
+//     liters: number (optional, 0..2000), note: string (optional, <= 1000), hasPhoto: bool,
+//     createdAt: string (immutable, ISO-8601), updatedAt: string (ISO-8601)
+//   /reminders/{reminderId} -> id: string (immutable, == reminderId), ownerId: string (immutable, == request.auth.uid),
+//     vehicleId: string (immutable, owned vehicleId), title: string (1..120), category: enum,
+//     dueDate: string (optional, '' or YYYY-MM-DD), dueOdo: number (optional, 0..10000000),
+//     note: string (optional, <= 500), done: bool,
+//     createdAt: string (immutable, ISO-8601), updatedAt: string (ISO-8601)
+//   /contacts/{contactId} -> id: string (immutable, == contactId), ownerId: string (immutable, == request.auth.uid),
+//     name: string (1..80), phone: string (1..30, contains at least one digit), role: string (optional, <= 80),
+//     createdAt: string (immutable, ISO-8601), updatedAt: string (ISO-8601)
+//
+// Access Matrix (default deny on all other paths; verified Google Sign-In required):
+//   /users/{userId}: get/delete: owner only; list: denied; create/update: owner only + isValidUserProfile + owned activeVehicleId + immutable uid/createdAt
+//   /vehicles/{vehicleId}: get/list/delete: ownerId == request.auth.uid; create/update: ownerId == request.auth.uid + isValidVehicle + immutable id/ownerId/createdAt
+//   /expenses/{expenseId}: get/list/delete: ownerId == request.auth.uid; create: owner + ownsVehicle(vehicleId) + isValidExpense; update: owner + isValidExpense + immutable id/ownerId/vehicleId/createdAt
+//   /reminders/{reminderId}: get/list/delete: ownerId == request.auth.uid; create: owner + ownsVehicle(vehicleId) + isValidReminder; update: owner + isValidReminder + immutable id/ownerId/vehicleId/createdAt
+//   /contacts/{contactId}: get/list/delete: ownerId == request.auth.uid; create/update: ownerId == request.auth.uid + isValidContact + immutable id/ownerId/createdAt
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function isCreatingOwnDoc() {
+      return isAuthenticated() && request.resource.data.ownerId == request.auth.uid;
+    }
+
+    function ownsVehicle(vehicleId) {
+      return existsAfter(/databases/$(database)/documents/vehicles/$(vehicleId))
+        && getAfter(/databases/$(database)/documents/vehicles/$(vehicleId)).data.ownerId == request.auth.uid;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidIdString(val) {
+      return val is string && val.size() >= 1 && val.size() <= 64 && val.matches("^[a-zA-Z0-9_-]+$");
+    }
+
+    function isValidIsoTimestamp(val) {
+      return val is string
+        && val.size() >= 20
+        && val.size() <= 40
+        && val.matches("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$");
+    }
+
+    function isValidDateString(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches("^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$");
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string
+        && val.size() <= 2048
+        && (val.size() == 0 || (val.matches("^https://[^ /]+(/.*)?$") && !val.matches(".* .*")));
+    }
+
+    function isValidCategory(val) {
+      return val in ['BBM', 'Servis', 'Ganti Oli', 'Pajak/STNK', 'Parkir & Tol', 'Asuransi', 'Ban/Aki', 'Uji Emisi', 'Lainnya'];
+    }
+
+    function isValidFuel(val) {
+      return val in ['Bensin', 'Solar', 'Hybrid', 'Listrik'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'photoURL', 'activeVehicleId', 'theme', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.theme in ['light', 'dark']
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt)
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100))
+        && (!('photoURL' in data) || isValidOptionalUrl(data.photoURL))
+        && (!('activeVehicleId' in data) || (data.activeVehicleId is string && (data.activeVehicleId.size() == 0 || isValidIdString(data.activeVehicleId))));
+    }
+
+    function isValidVehicle(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'plate', 'odometer', 'fuel', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'plate', 'year', 'odometer', 'fuel', 'createdAt', 'updatedAt'])
+        && data.id == docId
+        && isValidIdString(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.plate is string && data.plate.size() >= 1 && data.plate.size() <= 20
+        && (!('year' in data) || (data.year is int && data.year >= 1950 && data.year <= 2040))
+        && data.odometer is number && data.odometer >= 0 && data.odometer <= 10000000
+        && isValidFuel(data.fuel)
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidExpense(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'vehicleId', 'date', 'category', 'title', 'amount', 'hasPhoto', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'vehicleId', 'date', 'category', 'title', 'amount', 'odometer', 'liters', 'note', 'hasPhoto', 'createdAt', 'updatedAt'])
+        && data.id == docId
+        && isValidIdString(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && isValidIdString(data.vehicleId)
+        && isValidDateString(data.date)
+        && isValidCategory(data.category)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.amount is number && data.amount >= 0 && data.amount <= 10000000000
+        && (!('odometer' in data) || (data.odometer is number && data.odometer >= 0 && data.odometer <= 10000000))
+        && (!('liters' in data) || (data.liters is number && data.liters >= 0 && data.liters <= 2000))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 1000))
+        && data.hasPhoto is bool
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidReminder(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'vehicleId', 'title', 'category', 'done', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'vehicleId', 'title', 'category', 'dueDate', 'dueOdo', 'note', 'done', 'createdAt', 'updatedAt'])
+        && data.id == docId
+        && isValidIdString(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && isValidIdString(data.vehicleId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && isValidCategory(data.category)
+        && (!('dueDate' in data) || (data.dueDate is string && (data.dueDate.size() == 0 || isValidDateString(data.dueDate))))
+        && (!('dueOdo' in data) || (data.dueOdo is number && data.dueOdo >= 0 && data.dueOdo <= 10000000))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 500))
+        && data.done is bool
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function isValidContact(data, docId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'phone', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'name', 'phone', 'role', 'createdAt', 'updatedAt'])
+        && data.id == docId
+        && isValidIdString(data.id)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 30 && data.phone.matches("^[0-9+*# -]*[0-9][0-9+*# -]*$")
+        && (!('role' in data) || (data.role is string && data.role.size() <= 80))
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && (request.resource.data.get('activeVehicleId', '') == ''
+            || ownsVehicle(request.resource.data.activeVehicleId));
+      allow update: if isOwner(userId)
+        && isValidUserProfile(request.resource.data, userId)
+        && areImmutableFieldsUnchanged(['uid', 'createdAt'])
+        && (request.resource.data.get('activeVehicleId', '') == ''
+            || request.resource.data.get('activeVehicleId', '') == resource.data.get('activeVehicleId', '')
+            || ownsVehicle(request.resource.data.activeVehicleId));
+    }
+
+    match /vehicles/{vehicleId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc() && isValidVehicle(request.resource.data, vehicleId);
+      allow update: if isDocOwner()
+        && isValidVehicle(request.resource.data, vehicleId)
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt']);
+    }
+
+    match /expenses/{expenseId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && isValidExpense(request.resource.data, expenseId)
+        && ownsVehicle(request.resource.data.vehicleId);
+      allow update: if isDocOwner()
+        && isValidExpense(request.resource.data, expenseId)
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'vehicleId', 'createdAt']);
+    }
+
+    match /reminders/{reminderId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc()
+        && isValidReminder(request.resource.data, reminderId)
+        && ownsVehicle(request.resource.data.vehicleId);
+      allow update: if isDocOwner()
+        && isValidReminder(request.resource.data, reminderId)
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'vehicleId', 'createdAt']);
+    }
+
+    match /contacts/{contactId} {
+      allow get, list, delete: if isDocOwner();
+      allow create: if isCreatingOwnDoc() && isValidContact(request.resource.data, contactId);
+      allow update: if isDocOwner()
+        && isValidContact(request.resource.data, contactId)
+        && areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt']);
+    }
+  }
+}
