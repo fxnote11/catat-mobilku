@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Catat Mobilku — Aplikasi pencatat pengeluaran, BBM, servis, pengingat perawatan, dan kontak darurat mobil offline.">
   <meta name="theme-color" content="#FFFFFF" id="metaThemeColor">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none';">
   <title>Catat Mobilku</title>
   <style>
     :root {
@@ -1530,7 +1532,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="expPhotoInput">Foto Nota / Struk (kamera atau galeri)</label>
-          <input class="field-input" type="file" id="expPhotoInput" accept="image/*">
+          <input class="field-input" type="file" id="expPhotoInput" accept="image/jpeg,image/png,image/webp">
           <div class="photo-preview-wrap hidden" id="expPhotoPreviewWrap">
             <img class="photo-preview" id="expPhotoPreview" alt="Pratinjau foto nota">
             <button class="btn btn-danger btn-sm" type="button" onclick="clearExpensePhoto()">Hapus Foto</button>
@@ -1743,6 +1745,43 @@
           .replace(/'/g, '&#39;');
       }
 
+      function sanitizeImageDataUrl(url) {
+        if (typeof url !== 'string' || !url) return null;
+        if (url.length > 4 * 1024 * 1024) return null;
+        if (/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(url)) {
+          return url;
+        }
+        return null;
+      }
+
+      function sanitizeId(id, prefix) {
+        var s = String(id == null ? '' : id);
+        if (/^[a-zA-Z0-9_-]{1,64}$/.test(s)) return s;
+        return uid(prefix || 'id');
+      }
+
+      function sanitizeDate(iso, fallback) {
+        var s = String(iso == null ? '' : iso).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        return fallback !== undefined ? fallback : todayIso();
+      }
+
+      function safeText(val, maxLen, allowNewlines) {
+        var s = String(val == null ? '' : val);
+        s = allowNewlines
+          ? s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+          : s.replace(/[\x00-\x1F\x7F]/g, ' ');
+        return s.trim().slice(0, maxLen || 200);
+      }
+
+      function safeNumber(val, minVal, maxVal) {
+        var n = Number(val);
+        if (!Number.isFinite(n)) return minVal;
+        if (n < minVal) return minVal;
+        if (maxVal != null && n > maxVal) return maxVal;
+        return n;
+      }
+
       function formatRp(num) {
         var n = Math.round(Number(num) || 0);
         return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -1901,17 +1940,107 @@
         };
       }
 
+      function sanitizeImportedState(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          throw new Error('Format JSON tidak dikenali.');
+        }
+        var allowedCategories = ['BBM', 'Servis', 'Ganti Oli', 'Pajak/STNK', 'Parkir & Tol', 'Asuransi', 'Ban/Aki', 'Uji Emisi', 'Lainnya'];
+        var allowedFuels = ['Bensin', 'Solar', 'Hybrid', 'Listrik'];
+        var vehiclesIn = Array.isArray(raw.vehicles) ? raw.vehicles.slice(0, 50) : [];
+        var expensesIn = Array.isArray(raw.expenses) ? raw.expenses.slice(0, 5000) : [];
+        var remindersIn = Array.isArray(raw.reminders) ? raw.reminders.slice(0, 500) : [];
+        var contactsIn = Array.isArray(raw.contacts) ? raw.contacts.slice(0, 200) : null;
+
+        var vehicles = vehiclesIn
+          .filter(function(v) { return v && typeof v === 'object'; })
+          .map(function(v) {
+            return {
+              id: sanitizeId(v.id, 'veh'),
+              name: safeText(v.name, 80, false) || 'Mobil',
+              plate: safeText(v.plate, 20, false).toUpperCase() || '-',
+              year: v.year ? Math.round(safeNumber(v.year, 1950, 2040)) : null,
+              odometer: Math.round(safeNumber(v.odometer, 0, 10000000)),
+              fuel: allowedFuels.indexOf(v.fuel) !== -1 ? v.fuel : 'Bensin'
+            };
+          });
+
+        var validVehicleIds = {};
+        vehicles.forEach(function(v) { validVehicleIds[v.id] = true; });
+        var fallbackVehId = vehicles.length ? vehicles[0].id : null;
+
+        var expenses = expensesIn
+          .filter(function(e) { return e && typeof e === 'object'; })
+          .map(function(e) {
+            var cat = allowedCategories.indexOf(e.category) !== -1 ? e.category : 'Lainnya';
+            var vId = (e.vehicleId && validVehicleIds[e.vehicleId]) ? e.vehicleId : fallbackVehId;
+            return {
+              id: sanitizeId(e.id, 'exp'),
+              vehicleId: vId,
+              date: sanitizeDate(e.date, todayIso()),
+              category: cat,
+              title: safeText(e.title, 120, false) || 'Catatan',
+              amount: safeNumber(e.amount, 0, 10000000000),
+              odometer: e.odometer != null && e.odometer !== '' ? Math.round(safeNumber(e.odometer, 0, 10000000)) : null,
+              liters: e.liters != null && e.liters !== '' ? safeNumber(e.liters, 0, 2000) : null,
+              note: safeText(e.note, 1000, true),
+              photo: sanitizeImageDataUrl(e.photo)
+            };
+          })
+          .filter(function(e) { return Boolean(e.vehicleId); });
+
+        var reminders = remindersIn
+          .filter(function(r) { return r && typeof r === 'object'; })
+          .map(function(r) {
+            var cat = allowedCategories.indexOf(r.category) !== -1 ? r.category : 'Lainnya';
+            var vId = (r.vehicleId && validVehicleIds[r.vehicleId]) ? r.vehicleId : fallbackVehId;
+            return {
+              id: sanitizeId(r.id, 'rem'),
+              vehicleId: vId,
+              title: safeText(r.title, 120, false) || 'Pengingat',
+              category: cat,
+              dueDate: r.dueDate ? sanitizeDate(r.dueDate, '') : '',
+              dueOdo: r.dueOdo != null && r.dueOdo !== '' ? Math.round(safeNumber(r.dueOdo, 0, 10000000)) : null,
+              note: safeText(r.note, 500, true),
+              done: Boolean(r.done)
+            };
+          })
+          .filter(function(r) { return Boolean(r.vehicleId); });
+
+        var contacts = contactsIn
+          ? contactsIn
+              .filter(function(c) { return c && typeof c === 'object'; })
+              .map(function(c) {
+                return {
+                  id: sanitizeId(c.id, 'con'),
+                  name: safeText(c.name, 80, false) || 'Kontak',
+                  phone: String(c.phone || '').replace(/[^0-9+*# -]/g, '').trim().slice(0, 30),
+                  role: safeText(c.role, 80, false),
+                  preset: Boolean(c.preset)
+                };
+              })
+              .filter(function(c) { return Boolean(c.phone); })
+          : defaultState().contacts;
+
+        var activeVehicleId = (raw.activeVehicleId && validVehicleIds[raw.activeVehicleId])
+          ? raw.activeVehicleId
+          : fallbackVehId;
+
+        return {
+          theme: raw.theme === 'dark' ? 'dark' : 'light',
+          activeVehicleId: activeVehicleId,
+          vehicles: vehicles,
+          expenses: expenses,
+          reminders: reminders,
+          contacts: contacts.length ? contacts : defaultState().contacts
+        };
+      }
+
       function loadState() {
         try {
           var raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return defaultState();
           var parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== 'object') return defaultState();
-          if (!Array.isArray(parsed.vehicles)) parsed.vehicles = [];
-          if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
-          if (!Array.isArray(parsed.reminders)) parsed.reminders = [];
-          if (!Array.isArray(parsed.contacts)) parsed.contacts = defaultState().contacts;
-          return parsed;
+          return sanitizeImportedState(parsed);
         } catch (e) {
           return defaultState();
         }
@@ -2026,9 +2155,14 @@
 
       // Global lightbox close (used by Android back button handler)
       window.openLightbox = function(dataUrl) {
+        var safeUrl = sanitizeImageDataUrl(dataUrl);
+        if (!safeUrl) {
+          showToast('Format gambar tidak valid.');
+          return;
+        }
         var lb = document.getElementById('lightbox');
         var img = document.getElementById('lightboxImg');
-        img.src = dataUrl;
+        img.src = safeUrl;
         lb.classList.remove('hidden');
       };
 
@@ -2077,16 +2211,17 @@
         var metaParts = [formatDateId(e.date), e.category];
         if (e.odometer) metaParts.push(formatNum(e.odometer) + ' km');
         if (e.liters) metaParts.push(Number(e.liters).toFixed(2).replace(/\.00$/, '') + ' L');
+        var safePhoto = sanitizeImageDataUrl(e.photo);
         var footer = '';
-        if (!compact || e.photo) {
+        if (!compact || safePhoto) {
           footer = '<div class="tx-footer">';
-          if (e.photo) {
-            footer += '<img class="tx-thumb" src="' + e.photo + '" alt="Foto nota" data-photo-id="' + esc(e.id) + '">';
+          if (safePhoto) {
+            footer += '<img class="tx-thumb" src="' + esc(safePhoto) + '" alt="Foto nota" data-photo-id="' + esc(e.id) + '">';
           }
           if (!compact) {
             footer += '<div class="tx-actions">' +
-              '<button type="button" class="btn btn-secondary btn-sm" onclick="editExpense(\'' + esc(e.id) + '\')">Edit</button>' +
-              '<button type="button" class="btn btn-danger btn-sm" onclick="deleteExpense(\'' + esc(e.id) + '\')">Hapus</button>' +
+              '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-expense" data-id="' + esc(e.id) + '">Edit</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-action="delete-expense" data-id="' + esc(e.id) + '">Hapus</button>' +
               '</div>';
           }
           footer += '</div>';
@@ -2151,10 +2286,10 @@
         var actions = '';
         if (!compact) {
           actions = '<div class="reminder-actions">' +
-            '<button type="button" class="btn btn-primary btn-sm" onclick="toggleReminderDone(\'' + esc(r.id) + '\')">' + (r.done ? 'Aktifkan Lagi' : 'Tandai Selesai') + '</button>' +
-            (r.dueDate ? '<button type="button" class="btn btn-secondary btn-sm" onclick="exportSingleReminderIcs(\'' + esc(r.id) + '\')">Kalender (.ics)</button>' : '') +
-            '<button type="button" class="btn btn-secondary btn-sm" onclick="editReminder(\'' + esc(r.id) + '\')">Edit</button>' +
-            '<button type="button" class="btn btn-danger btn-sm" onclick="deleteReminder(\'' + esc(r.id) + '\')">Hapus</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="toggle-reminder" data-id="' + esc(r.id) + '">' + (r.done ? 'Aktifkan Lagi' : 'Tandai Selesai') + '</button>' +
+            (r.dueDate ? '<button type="button" class="btn btn-secondary btn-sm" data-action="export-reminder-ics" data-id="' + esc(r.id) + '">Kalender (.ics)</button>' : '') +
+            '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-reminder" data-id="' + esc(r.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-action="delete-reminder" data-id="' + esc(r.id) + '">Hapus</button>' +
             '</div>';
         }
         return '<div class="reminder-item" style="' + (r.done ? 'opacity:0.72;' : '') + '">' +
@@ -2318,7 +2453,7 @@
           catChart.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">Belum ada data pada periode ini.</div>';
         } else {
           catChart.innerHTML = catEntries.map(function(item) {
-            var pct = total > 0 ? Math.round((item.val / total) * 100) : 0;
+            var pct = total > 0 ? Math.max(0, Math.min(100, Math.round((item.val / total) * 100))) : 0;
             return '<div>' +
               '<div class="bar-row-head"><span>' + esc((CAT_ICONS[item.cat] || '•') + ' ' + item.cat) + '</span><strong class="tabular">' + formatRp(item.val) + ' (' + pct + '%)</strong></div>' +
               '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(2, pct) + '%;"></div></div>' +
@@ -2340,12 +2475,12 @@
         }
         var maxVal = Math.max(1, Math.max.apply(null, buckets.map(function(b) { return b.sum; })));
         document.getElementById('monthlyChart').innerHTML = buckets.map(function(b) {
-          var hPct = b.sum > 0 ? Math.max(8, Math.round((b.sum / maxVal) * 85)) : 4;
+          var hPct = b.sum > 0 ? Math.max(8, Math.min(85, Math.round((b.sum / maxVal) * 85))) : 4;
           var shortVal = b.sum >= 1000000 ? (b.sum / 1000000).toFixed(1) + 'jt' : (b.sum >= 1000 ? Math.round(b.sum / 1000) + 'rb' : '');
           return '<div class="month-col">' +
-            '<span class="month-val tabular">' + shortVal + '</span>' +
+            '<span class="month-val tabular">' + esc(shortVal) + '</span>' +
             '<div class="month-bar" style="height:' + hPct + '%;"></div>' +
-            '<span class="month-lbl">' + b.label + '</span>' +
+            '<span class="month-lbl">' + esc(b.label) + '</span>' +
           '</div>';
         }).join('');
 
@@ -2383,9 +2518,9 @@
                 '<div class="setting-desc">' + esc(car.plate) + (car.year ? ' · ' + esc(car.year) : '') + ' · ' + formatNum(car.odometer || 0) + ' km</div>' +
               '</div>' +
               '<div style="display:flex;gap:6px;">' +
-                (!isAct ? '<button type="button" class="btn btn-secondary btn-sm" onclick="selectVehicle(\'' + esc(car.id) + '\')">Pilih</button>' : '') +
-                '<button type="button" class="btn btn-secondary btn-sm" onclick="editVehicle(\'' + esc(car.id) + '\')">Edit</button>' +
-                (state.vehicles.length > 1 ? '<button type="button" class="btn btn-danger btn-sm" onclick="deleteVehicle(\'' + esc(car.id) + '\')">Hapus</button>' : '') +
+                (!isAct ? '<button type="button" class="btn btn-secondary btn-sm" data-action="select-vehicle" data-id="' + esc(car.id) + '">Pilih</button>' : '') +
+                '<button type="button" class="btn btn-secondary btn-sm" data-action="edit-vehicle" data-id="' + esc(car.id) + '">Edit</button>' +
+                (state.vehicles.length > 1 ? '<button type="button" class="btn btn-danger btn-sm" data-action="delete-vehicle" data-id="' + esc(car.id) + '">Hapus</button>' : '') +
               '</div>' +
             '</div>';
           }).join('');
@@ -2393,18 +2528,18 @@
 
         var cList = document.getElementById('contactsList');
         cList.innerHTML = state.contacts.map(function(c) {
-          var digits = String(c.phone || '').replace(/[^0-9+]/g, '');
-          var waNum = digits.replace(/^0/, '62').replace(/\+/g, '');
-          var showWa = waNum.length >= 9;
+          var dialDigits = String(c.phone || '').replace(/[^0-9+*#]/g, '');
+          var waNum = dialDigits.replace(/^0/, '62').replace(/[^0-9]/g, '');
+          var showWa = waNum.length >= 9 && /^[0-9]+$/.test(waNum);
           return '<div class="contact-item">' +
             '<div style="min-width:0;">' +
               '<div class="setting-title">' + esc(c.name) + '</div>' +
               '<div class="setting-desc">' + esc(c.phone) + (c.role ? ' · ' + esc(c.role) : '') + '</div>' +
             '</div>' +
             '<div class="contact-links">' +
-              '<a class="call-link" href="tel:' + esc(digits) + '">Telepon</a>' +
-              (showWa ? '<a class="call-link wa-link" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener">WA</a>' : '') +
-              (!c.preset ? '<button type="button" class="btn btn-danger btn-sm" style="min-height:32px;padding:4px 8px;" onclick="deleteContact(\'' + esc(c.id) + '\')">✕</button>' : '') +
+              '<a class="call-link" href="tel:' + esc(dialDigits) + '">Telepon</a>' +
+              (showWa ? '<a class="call-link wa-link" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">WA</a>' : '') +
+              (!c.preset ? '<button type="button" class="btn btn-danger btn-sm" style="min-height:32px;padding:4px 8px;" data-action="delete-contact" data-id="' + esc(c.id) + '">✕</button>' : '') +
             '</div>' +
           '</div>';
         }).join('');
@@ -2501,10 +2636,21 @@
 
       document.getElementById('expCategory').addEventListener('change', toggleLitersField);
 
-      // Compress image before storing in localStorage
+      // Compress image before storing in localStorage (allow safe raster formats only)
       document.getElementById('expPhotoInput').addEventListener('change', function(ev) {
         var file = ev.target.files && ev.target.files[0];
         if (!file) return;
+        var allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        if (allowedTypes.indexOf((file.type || '').toLowerCase()) === -1) {
+          showToast('Hanya file gambar JPG, PNG, atau WEBP yang diizinkan.');
+          ev.target.value = '';
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('Ukuran foto maksimal 10 MB.');
+          ev.target.value = '';
+          return;
+        }
         var reader = new FileReader();
         reader.onload = function(loadEv) {
           var img = new Image();
@@ -2521,9 +2667,18 @@
             canvas.height = h;
             var ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            pendingPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+            var compressed = sanitizeImageDataUrl(canvas.toDataURL('image/jpeg', 0.72));
+            if (!compressed) {
+              showToast('Gagal memproses foto nota.');
+              return;
+            }
+            pendingPhotoData = compressed;
             document.getElementById('expPhotoPreview').src = pendingPhotoData;
             document.getElementById('expPhotoPreviewWrap').classList.remove('hidden');
+          };
+          img.onerror = function() {
+            showToast('File gambar rusak atau tidak valid.');
+            ev.target.value = '';
           };
           img.src = loadEv.target.result;
         };
@@ -2643,7 +2798,11 @@
       });
 
       function icsEscape(s) {
-        return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+        return String(s || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,')
+          .replace(/\r\n|\r|\n/g, '\\n');
       }
 
       function buildIcs(reminders, vehicle) {
@@ -2656,14 +2815,16 @@
         ];
         var stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
         reminders.forEach(function(r) {
-          if (!r.dueDate) return;
-          var dt = r.dueDate.replace(/-/g, '');
+          var cleanDate = sanitizeDate(r.dueDate, '');
+          if (!cleanDate) return;
+          var dt = cleanDate.replace(/-/g, '');
+          var safeUid = sanitizeId(r.id, 'rem');
           var descParts = [];
           if (vehicle) descParts.push('Mobil: ' + vehicle.name + ' (' + vehicle.plate + ')');
           if (r.dueOdo) descParts.push('Target odometer: ' + formatNum(r.dueOdo) + ' km');
           if (r.note) descParts.push(r.note);
           lines.push('BEGIN:VEVENT');
-          lines.push('UID:' + r.id + '@catatmobilku.id');
+          lines.push('UID:' + safeUid + '@catatmobilku.id');
           lines.push('DTSTAMP:' + stamp);
           lines.push('DTSTART;VALUE=DATE:' + dt);
           lines.push('SUMMARY:' + icsEscape('[Catat Mobilku] ' + r.title));
@@ -2833,7 +2994,12 @@
           return;
         }
         function csvCell(val) {
-          var s = String(val == null ? '' : val).replace(/"/g, '""');
+          var s = String(val == null ? '' : val);
+          // Mitigate CSV Formula Injection (CWE-1236) in Excel/Sheets/Calc
+          if (/^[=+\-@\t\r]/.test(s)) {
+            s = "'" + s;
+          }
+          s = s.replace(/"/g, '""');
           return '"' + s + '"';
         }
         var lines = ['Tanggal,Mobil,Plat,Kategori,Judul,Nominal,Odometer,Liter,Catatan'];
@@ -2864,20 +3030,25 @@
       document.getElementById('restoreJsonInput').addEventListener('change', function(ev) {
         var file = ev.target.files && ev.target.files[0];
         if (!file) return;
+        if (file.size > 20 * 1024 * 1024) {
+          showToast('Ukuran file backup maksimal 20 MB.');
+          ev.target.value = '';
+          return;
+        }
         var reader = new FileReader();
         reader.onload = function(loadEv) {
           try {
             var imported = JSON.parse(String(loadEv.target.result || ''));
-            if (!imported || !Array.isArray(imported.vehicles) || !Array.isArray(imported.expenses)) {
+            if (!imported || typeof imported !== 'object' || !Array.isArray(imported.vehicles) || !Array.isArray(imported.expenses)) {
               throw new Error('Format JSON tidak dikenali.');
             }
-            state = imported;
-            if (!Array.isArray(state.reminders)) state.reminders = [];
-            if (!Array.isArray(state.contacts)) state.contacts = defaultState().contacts;
+            var sanitized = sanitizeImportedState(imported);
+            state = sanitized;
             applyTheme(state.theme || 'light');
-            saveState();
-            renderAll();
-            showToast('Backup berhasil dipulihkan!');
+            if (saveState()) {
+              renderAll();
+              showToast('Backup berhasil dipulihkan!');
+            }
           } catch (err) {
             showToast('Gagal restore: ' + err.message);
           }
@@ -2894,6 +3065,25 @@
         renderAll();
         showToast('Data direset ke awal.');
       };
+
+      // Delegated listener for dynamic record actions (prevents inline JS attribute injection)
+      document.addEventListener('click', function(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-action][data-id]') : null;
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+        var id = btn.getAttribute('data-id');
+        if (!id) return;
+        if (action === 'edit-expense') window.editExpense(id);
+        else if (action === 'delete-expense') window.deleteExpense(id);
+        else if (action === 'toggle-reminder') window.toggleReminderDone(id);
+        else if (action === 'export-reminder-ics') window.exportSingleReminderIcs(id);
+        else if (action === 'edit-reminder') window.editReminder(id);
+        else if (action === 'delete-reminder') window.deleteReminder(id);
+        else if (action === 'select-vehicle') window.selectVehicle(id);
+        else if (action === 'edit-vehicle') window.editVehicle(id);
+        else if (action === 'delete-vehicle') window.deleteVehicle(id);
+        else if (action === 'delete-contact') window.deleteContact(id);
+      });
 
       // Wire events
       document.getElementById('searchExpense').addEventListener('input', renderExpensesTab);
