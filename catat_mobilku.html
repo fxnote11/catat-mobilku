@@ -1812,7 +1812,7 @@
       </div>
 
       <div class="card" style="text-align:center;">
-        <div style="font-weight:700;">Catat Mobilku v3.2.0</div>
+        <div style="font-weight:700;">Catat Mobilku v3.2.1</div>
         <div style="font-size:12px;color:var(--text-muted);margin:2px 0 12px;">Portal Sinkronisasi Cloud · Gunakan APK untuk pemakaian normal</div>
         <div class="btn-row">
           <a class="btn btn-primary btn-sm" href="https://github.com/fxnote11/catat-mobilku/actions/workflows/build-apk.yml" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
@@ -2162,14 +2162,14 @@
         </div>
 
         <div class="card" style="text-align:center;" id="appUpdateCard">
-          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.2.0</div>
+          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.2.1</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal &amp; sinkron cloud</div>
           <div class="btn-row" style="margin-top:12px;">
             <button class="btn btn-primary btn-sm" type="button" id="checkUpdateBtn">Cek Update</button>
             <a class="btn btn-secondary btn-sm" id="downloadLatestApkLink" href="https://github.com/fxnote11/catat-mobilku/actions/workflows/build-apk.yml" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
           </div>
-          <button class="btn btn-primary btn-sm btn-block hidden" type="button" id="applyUpdateBtn" style="margin-top:8px;">Muat Ulang ke Versi Terbaru</button>
           <div id="updateStatusText" style="font-size:12px;color:var(--text-muted);margin-top:8px;" role="status" aria-live="polite"></div>
+          <button class="btn btn-primary btn-sm btn-block hidden" type="button" id="applyUpdateBtn" style="margin-top:8px;">Muat Ulang ke Versi Terbaru</button>
         </div>
       </section>
     </main>
@@ -4281,15 +4281,74 @@
         showToast('File CSV diekspor.');
       };
 
+      var restoreImportMode = 'replace';
+
       window.exportBackupJson = function() {
         var payload = JSON.stringify(state, null, 2);
         downloadBlob(payload, 'backup_catat_mobilku_' + todayIso() + '.json', 'application/json');
-        showToast('Backup JSON berhasil dibuat.');
+        showToast('Backup JSON penuh berhasil dibuat.');
       };
+
+      // Lightweight text-only JSON for fast APK <-> Cloud Sync Portal transfer (excludes base64 photos & QR barcodes)
+      window.exportSyncJsonLight = function(toastMsg) {
+        var payload = JSON.stringify({
+          theme: state.theme || 'light',
+          activeVehicleId: state.activeVehicleId,
+          vehicles: state.vehicles || [],
+          expenses: (state.expenses || []).map(function(e) {
+            return {
+              id: e.id, vehicleId: e.vehicleId, date: e.date, category: e.category,
+              title: e.title, amount: e.amount, odometer: e.odometer, liters: e.liters,
+              note: e.note || '', photo: null
+            };
+          }),
+          reminders: state.reminders || [],
+          contacts: (state.contacts || []).filter(function(c) { return !c.preset; })
+        }, null, 2);
+        downloadBlob(payload, 'catat_mobilku_sync_' + todayIso() + '.json', 'application/json');
+        showToast(toastMsg || 'File sinkron ringan siap (tanpa foto & barcode).');
+      };
+
+      function mergeRecordsById(localList, incomingList, mergeFn) {
+        var result = [];
+        var incomingMap = {};
+        var incomingOrder = [];
+        (incomingList || []).forEach(function(item) {
+          if (item && item.id) {
+            incomingMap[item.id] = item;
+            incomingOrder.push(item.id);
+          }
+        });
+        var seen = {};
+        var keptLocalOnly = 0;
+        var addedNew = 0;
+        (localList || []).forEach(function(localItem) {
+          if (!localItem || !localItem.id) return;
+          seen[localItem.id] = true;
+          if (Object.prototype.hasOwnProperty.call(incomingMap, localItem.id)) {
+            result.push(mergeFn ? mergeFn(localItem, incomingMap[localItem.id]) : incomingMap[localItem.id]);
+          } else {
+            result.push(localItem);
+            keptLocalOnly++;
+          }
+        });
+        incomingOrder.forEach(function(id) {
+          if (!seen[id]) {
+            result.push(incomingMap[id]);
+            addedNew++;
+          }
+        });
+        return { list: result, keptLocalOnly: keptLocalOnly, addedNew: addedNew };
+      }
 
       document.getElementById('restoreJsonInput').addEventListener('change', function(ev) {
         var file = ev.target.files && ev.target.files[0];
-        if (!file) return;
+        if (!file) {
+          restoreImportMode = 'replace';
+          return;
+        }
+        var mode = restoreImportMode;
+        restoreImportMode = 'replace';
         if (file.size > 20 * 1024 * 1024) {
           showToast('Ukuran file backup maksimal 20 MB.');
           ev.target.value = '';
@@ -4303,7 +4362,7 @@
               throw new Error('Format JSON tidak dikenali.');
             }
             var sanitized = sanitizeImportedState(imported);
-            // Preserve local-only media & preferences when importing a cloud sync JSON
+            // Always preserve local-only media & preferences when missing from incoming JSON
             var photoById = {};
             (state.expenses || []).forEach(function(e) {
               if (e.id && e.photo) photoById[e.id] = e.photo;
@@ -4312,26 +4371,73 @@
             var localFuelPrices = (state.fuelPrices && typeof state.fuelPrices === 'object') ? state.fuelPrices : {};
             var localFuelPriceDates = (state.fuelPriceDates && typeof state.fuelPriceDates === 'object') ? state.fuelPriceDates : {};
             var localBarcodes = (state.pertaminaBarcodes && typeof state.pertaminaBarcodes === 'object') ? state.pertaminaBarcodes : {};
-
-            sanitized.budgets = Object.assign({}, localBudgets, sanitized.budgets || {});
-            sanitized.fuelPrices = Object.assign({}, localFuelPrices, sanitized.fuelPrices || {});
-            sanitized.fuelPriceDates = Object.assign({}, localFuelPriceDates, sanitized.fuelPriceDates || {});
-            sanitized.pertaminaBarcodes = Object.assign({}, localBarcodes, sanitized.pertaminaBarcodes || {});
-            sanitized.expenses.forEach(function(e) {
-              if (!e.photo && photoById[e.id]) e.photo = photoById[e.id];
-            });
             var presetContacts = defaultState().contacts;
-            var customContacts = sanitized.contacts.filter(function(c) { return !c.preset; });
-            sanitized.contacts = presetContacts.concat(customContacts);
+            var localCustomContacts = (state.contacts || []).filter(function(c) { return !c.preset; });
+            var incomingCustomContacts = sanitized.contacts.filter(function(c) { return !c.preset; });
 
-            state = sanitized;
+            var nextState;
+            var mergedNewCount = 0;
+            var keptLocalCount = 0;
+
+            if (mode === 'merge') {
+              var mVeh = mergeRecordsById(state.vehicles, sanitized.vehicles, function(loc, inc) {
+                var merged = Object.assign({}, loc, inc);
+                if ((Number(loc.odometer) || 0) > (Number(inc.odometer) || 0)) merged.odometer = loc.odometer;
+                return merged;
+              });
+              var mExp = mergeRecordsById(state.expenses, sanitized.expenses, function(loc, inc) {
+                return Object.assign({}, inc, { photo: inc.photo || loc.photo || null });
+              });
+              var mRem = mergeRecordsById(state.reminders, sanitized.reminders);
+              var mCon = mergeRecordsById(localCustomContacts, incomingCustomContacts);
+              mergedNewCount = mVeh.addedNew + mExp.addedNew + mRem.addedNew + mCon.addedNew;
+              keptLocalCount = mVeh.keptLocalOnly + mExp.keptLocalOnly + mRem.keptLocalOnly + mCon.keptLocalOnly;
+
+              var validMergedVehIds = {};
+              mVeh.list.forEach(function(v) { validMergedVehIds[v.id] = true; });
+              var nextActiveVeh = (state.activeVehicleId && validMergedVehIds[state.activeVehicleId])
+                ? state.activeVehicleId
+                : ((sanitized.activeVehicleId && validMergedVehIds[sanitized.activeVehicleId]) ? sanitized.activeVehicleId : (mVeh.list[0] ? mVeh.list[0].id : null));
+
+              nextState = {
+                theme: sanitized.theme || state.theme || 'light',
+                activeVehicleId: nextActiveVeh,
+                budgets: Object.assign({}, localBudgets, sanitized.budgets || {}),
+                fuelPrices: Object.assign({}, localFuelPrices, sanitized.fuelPrices || {}),
+                fuelPriceDates: Object.assign({}, localFuelPriceDates, sanitized.fuelPriceDates || {}),
+                pertaminaBarcodes: Object.assign({}, localBarcodes, sanitized.pertaminaBarcodes || {}),
+                vehicles: mVeh.list,
+                expenses: mExp.list,
+                reminders: mRem.list,
+                contacts: presetContacts.concat(mCon.list)
+              };
+            } else {
+              sanitized.budgets = Object.assign({}, localBudgets, sanitized.budgets || {});
+              sanitized.fuelPrices = Object.assign({}, localFuelPrices, sanitized.fuelPrices || {});
+              sanitized.fuelPriceDates = Object.assign({}, localFuelPriceDates, sanitized.fuelPriceDates || {});
+              sanitized.pertaminaBarcodes = Object.assign({}, localBarcodes, sanitized.pertaminaBarcodes || {});
+              sanitized.expenses.forEach(function(e) {
+                if (!e.photo && photoById[e.id]) e.photo = photoById[e.id];
+              });
+              sanitized.contacts = presetContacts.concat(incomingCustomContacts);
+              nextState = sanitized;
+            }
+
+            state = nextState;
             applyTheme(state.theme || 'light');
             if (saveState()) {
               renderAll();
               if (typeof updateSyncPortalSummary === 'function') updateSyncPortalSummary();
-              showToast(document.body.classList.contains('sync-only-mode')
-                ? 'Backup APK dimuat! Menyinkronkan ke Cloud...'
-                : 'Data berhasil dipulihkan (foto & barcode lokal tetap aman)!');
+              if (document.body.classList.contains('sync-only-mode')) {
+                var signedIn = typeof window.__cmIsCloudSignedIn === 'function' && window.__cmIsCloudSignedIn();
+                showToast(signedIn
+                  ? 'Backup APK digabung (' + mergedNewCount + ' baru)! Menyinkronkan ke Cloud...'
+                  : 'Backup APK dimuat (' + mergedNewCount + ' baru)! Login Google untuk mengunggah ke Cloud.');
+              } else if (mode === 'merge') {
+                showToast('Sinkron digabung: ' + mergedNewCount + ' data baru masuk, ' + keptLocalCount + ' data lokal tetap aman!');
+              } else {
+                showToast('Data berhasil dipulihkan (foto & barcode lokal tetap aman)!');
+              }
             }
           } catch (err) {
             showToast('Gagal restore: ' + err.message);
@@ -5503,39 +5609,28 @@
       }
 
       var apkExpBtn = document.getElementById('apkExportSyncBtn');
-      if (apkExpBtn) apkExpBtn.addEventListener('click', window.exportBackupJson);
+      if (apkExpBtn) apkExpBtn.addEventListener('click', function() {
+        window.exportSyncJsonLight('File sinkron ringan dibuat (tanpa foto & barcode). Unggah di Portal Sinkron Web.');
+      });
       var apkImpBtn = document.getElementById('apkImportSyncBtn');
       if (apkImpBtn) apkImpBtn.addEventListener('click', function() {
+        restoreImportMode = 'merge';
         document.getElementById('restoreJsonInput').click();
       });
 
       var portalExpBtn = document.getElementById('syncPortalExportBtn');
       if (portalExpBtn) portalExpBtn.addEventListener('click', function() {
-        var payload = JSON.stringify({
-          theme: state.theme || 'light',
-          activeVehicleId: state.activeVehicleId,
-          vehicles: state.vehicles || [],
-          expenses: (state.expenses || []).map(function(e) {
-            return {
-              id: e.id, vehicleId: e.vehicleId, date: e.date, category: e.category,
-              title: e.title, amount: e.amount, odometer: e.odometer, liters: e.liters,
-              note: e.note || '', photo: null
-            };
-          }),
-          reminders: state.reminders || [],
-          contacts: (state.contacts || []).filter(function(c) { return !c.preset; })
-        }, null, 2);
-        downloadBlob(payload, 'catat_mobilku_sync_' + todayIso() + '.json', 'application/json');
-        showToast('File sinkron siap! Impor di APK lewat Setelan → Impor Hasil Sinkron.');
+        window.exportSyncJsonLight('File sinkron siap! Impor di APK lewat Setelan → Impor Hasil Sinkron.');
       });
       var portalImpBtn = document.getElementById('syncPortalImportBtn');
       if (portalImpBtn) portalImpBtn.addEventListener('click', function() {
+        restoreImportMode = 'merge';
         document.getElementById('restoreJsonInput').click();
       });
 
       // ===== Cek Update (same-origin sw.js check + Service Worker update + tautan APK terbaru) =====
-      var APP_VERSION = 'v3.2.0';
-      var EXPECTED_SW_CACHE = 'catat-mobilku-v9';
+      var APP_VERSION = 'v3.2.1';
+      var EXPECTED_SW_CACHE = 'catat-mobilku-v10';
       var swRegistrationRef = null;
       var checkUpdateBtn = document.getElementById('checkUpdateBtn');
       var applyUpdateBtn = document.getElementById('applyUpdateBtn');
@@ -5758,6 +5853,7 @@
     let db = null;
     let sdk = null;
     let currentUser = null;
+    window.__cmIsCloudSignedIn = function() { return Boolean(currentUser); };
     let syncTimer = null;
     let isSyncing = false;
     let createdAtCache = new Map();
