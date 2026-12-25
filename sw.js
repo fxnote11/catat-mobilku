@@ -1,4 +1,4 @@
-const CACHE_NAME = 'catat-mobilku-v8';
+const CACHE_NAME = 'catat-mobilku-v9';
 const SHELL_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

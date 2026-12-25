@@ -440,7 +440,8 @@ jobs:
               companion object {
                   private const val APP_ORIGIN = "https://appassets.androidplatform.net"
                   private const val APP_ASSETS_PREFIX = "$APP_ORIGIN/assets/"
-                  private const val ONLINE_APP_URL = "https://fxnote11.github.io/catat-mobilku/"
+                  private const val SYNC_PORTAL_URL = "https://fxnote11.github.io/catat-mobilku/?sync=1"
+                  private const val LATEST_APK_URL = "https://github.com/fxnote11/catat-mobilku/actions/workflows/build-apk.yml"
                   private const val MAX_EXPORT_BYTES = 15 * 1024 * 1024
                   private val ALLOWED_SCHEMES = setOf("tel", "mailto", "https", "http")
                   private val ALLOWED_EXTENSIONS = setOf("csv", "json", "ics", "txt", "png")
@@ -460,8 +461,6 @@ jobs:
               private var tempCameraPath: String? = null
               private var pendingGeoOrigin: String? = null
               private var pendingGeoCallback: GeolocationPermissions.Callback? = null
-              private var launchedCustomTab: Boolean = false
-              private var customTabPaused: Boolean = false
               @Volatile
               private var trustedPageLoaded: Boolean = false
 
@@ -518,17 +517,7 @@ jobs:
                   }
               }
 
-              private fun hasCustomTabsBrowser(): Boolean {
-                  return try {
-                      val serviceIntent = Intent("android.support.customtabs.action.CustomTabsService")
-                      val resolveInfos = packageManager.queryIntentServices(serviceIntent, 0)
-                      resolveInfos.isNotEmpty()
-                  } catch (_: Exception) {
-                      false
-                  }
-              }
-
-              private fun launchOnlineCustomTab(closeOnReturn: Boolean): Boolean {
+              private fun launchCustomTabUrl(targetUrl: String): Boolean {
                   return try {
                       val colorParams = CustomTabColorSchemeParams.Builder()
                           .setToolbarColor(Color.parseColor("#0F766E"))
@@ -539,32 +528,15 @@ jobs:
                           .setShowTitle(true)
                           .setUrlBarHidingEnabled(true)
                           .build()
-                      if (closeOnReturn) {
-                          launchedCustomTab = true
-                          customTabPaused = false
-                      }
-                      customTabsIntent.launchUrl(this, Uri.parse(ONLINE_APP_URL))
+                      customTabsIntent.launchUrl(this, Uri.parse(targetUrl))
                       true
                   } catch (_: Exception) {
-                      launchedCustomTab = false
-                      customTabPaused = false
-                      false
-                  }
-              }
-
-              override fun onPause() {
-                  super.onPause()
-                  if (launchedCustomTab) {
-                      customTabPaused = true
-                  }
-              }
-
-              override fun onResume() {
-                  super.onResume()
-                  if (launchedCustomTab && customTabPaused) {
-                      launchedCustomTab = false
-                      customTabPaused = false
-                      finish()
+                      try {
+                          startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(targetUrl)))
+                          true
+                      } catch (_: Exception) {
+                          false
+                      }
                   }
               }
 
@@ -574,13 +546,8 @@ jobs:
                   super.onCreate(savedInstanceState)
                   cleanupStaleCameraFiles()
 
-                  // Launch the live HTTPS app in Chrome Custom Tabs when online so Google Sign-In & Firestore sync work natively
-                  if (savedInstanceState == null && isNetworkAvailable() && hasCustomTabsBrowser()) {
-                      if (launchOnlineCustomTab(closeOnReturn = true)) {
-                          return
-                      }
-                  }
-
+                  // Always run normal online & offline usage inside the native APK WebView.
+                  // Web/Custom Tab is opened only on demand when the user taps Google Sync or Cek Update.
                   WebView.setWebContentsDebuggingEnabled(false)
                   webView = WebView(this)
                   setContentView(webView)
@@ -947,27 +914,45 @@ jobs:
               inner class AndroidBridge {
 
                   @JavascriptInterface
-                  fun openOnlineMode() {
+                  fun openSyncWeb() {
                       if (!trustedPageLoaded) return
                       runOnUiThread {
                           if (!isNetworkAvailable()) {
                               Toast.makeText(
                                   this@MainActivity,
-                                  "Tidak ada koneksi internet. Aktifkan data/Wi-Fi lalu coba lagi.",
+                                  "Tidak ada koneksi internet. Aktifkan data/Wi-Fi untuk sinkron akun Google.",
                                   Toast.LENGTH_LONG
                               ).show()
                               return@runOnUiThread
                           }
-                          if (!launchOnlineCustomTab(closeOnReturn = false)) {
-                              try {
-                                  startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(ONLINE_APP_URL)))
-                              } catch (_: Exception) {
-                                  Toast.makeText(
-                                      this@MainActivity,
-                                      "Tidak ada browser yang mendukung mode online.",
-                                      Toast.LENGTH_LONG
-                                  ).show()
-                              }
+                          if (!launchCustomTabUrl(SYNC_PORTAL_URL)) {
+                              Toast.makeText(
+                                  this@MainActivity,
+                                  "Tidak ada browser yang dapat membuka halaman sinkronisasi.",
+                                  Toast.LENGTH_LONG
+                              ).show()
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun openUpdatesPage() {
+                      if (!trustedPageLoaded) return
+                      runOnUiThread {
+                          if (!isNetworkAvailable()) {
+                              Toast.makeText(
+                                  this@MainActivity,
+                                  "Tidak ada koneksi internet. Aktifkan data/Wi-Fi untuk cek update APK.",
+                                  Toast.LENGTH_LONG
+                              ).show()
+                              return@runOnUiThread
+                          }
+                          if (!launchCustomTabUrl(LATEST_APK_URL)) {
+                              Toast.makeText(
+                                  this@MainActivity,
+                                  "Gagal membuka halaman unduhan APK terbaru.",
+                                  Toast.LENGTH_LONG
+                              ).show()
                           }
                       }
                   }

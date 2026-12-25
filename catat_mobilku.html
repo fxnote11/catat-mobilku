@@ -1714,6 +1714,47 @@
       color: var(--text-muted);
       margin-top: 2px;
     }
+
+    /* Dedicated Web Sync-Only Portal (when opened in browser without ?full=1) */
+    #syncPortalView {
+      display: none;
+      padding: 16px 16px 40px;
+    }
+
+    body.sync-only-mode main,
+    body.sync-only-mode .bottom-nav,
+    body.sync-only-mode .fab {
+      display: none !important;
+    }
+
+    body.sync-only-mode #syncPortalView {
+      display: block;
+    }
+
+    .sync-steps {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .sync-steps li + li {
+      margin-top: 4px;
+    }
+
+    .sync-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-text);
+      background: var(--primary-soft);
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1745,6 +1786,40 @@
         </button>
       </div>
     </header>
+
+    <!-- Dedicated Web Sync Portal (shown by default on browser; APK always runs full native UI) -->
+    <section id="syncPortalView" aria-label="Portal Sinkronisasi Cloud">
+      <div class="card">
+        <div class="sync-summary-pill" id="syncPortalSummary">Portal Sinkronisasi Cloud</div>
+        <div style="font-size:13px;color:var(--text-secondary);">
+          Halaman web ini <strong>khusus untuk Login Google &amp; sinkronisasi riwayat</strong>. Pemakaian harian (online maupun offline) dilakukan langsung melalui aplikasi <strong>APK Catat Mobilku</strong>.
+        </div>
+      </div>
+
+      <div id="syncPortalAuthSlot"></div>
+
+      <div class="card">
+        <h3 class="section-title" style="margin:0 0 8px;">Transfer Data APK ↔ Cloud</h3>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="btn btn-primary btn-sm" type="button" id="syncPortalExportBtn">Unduh File Sinkron (.json)</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="syncPortalImportBtn">Impor Backup APK → Cloud</button>
+        </div>
+        <ol class="sync-steps">
+          <li><strong>Dari APK ke Cloud:</strong> di APK buka <em>Setelan → Ekspor untuk Cloud</em>, lalu di sini ketuk <strong>Impor Backup APK → Cloud</strong>.</li>
+          <li><strong>Dari Cloud ke APK:</strong> setelah Login Google &amp; data termuat, ketuk <strong>Unduh File Sinkron (.json)</strong>, lalu di APK buka <em>Setelan → Impor Hasil Sinkron</em>.</li>
+          <li>Foto nota, Barcode Pertamina, budget, &amp; harga BBM di APK tetap aman dan tidak terhapus.</li>
+        </ol>
+      </div>
+
+      <div class="card" style="text-align:center;">
+        <div style="font-weight:700;">Catat Mobilku v3.2.0</div>
+        <div style="font-size:12px;color:var(--text-muted);margin:2px 0 12px;">Portal Sinkronisasi Cloud · Gunakan APK untuk pemakaian normal</div>
+        <div class="btn-row">
+          <a class="btn btn-primary btn-sm" href="https://github.com/fxnote11/catat-mobilku/actions/workflows/build-apk.yml" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Unduh APK Terbaru</a>
+          <a class="btn btn-secondary btn-sm" href="?full=1" style="text-decoration:none;">Preview Penuh (Web)</a>
+        </div>
+      </div>
+    </section>
 
     <main>
       <!-- TAB: BERANDA -->
@@ -2051,6 +2126,10 @@
               <a class="btn btn-secondary hidden" id="openBrowserSignInLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Buka di Browser untuk Login</a>
             </div>
             <div class="cloud-note hidden" id="cloudAuthNote"></div>
+            <div class="btn-row hidden" id="apkSyncTransferRow" style="margin-top:8px;">
+              <button class="btn btn-secondary btn-sm" type="button" id="apkExportSyncBtn">Ekspor untuk Cloud</button>
+              <button class="btn btn-secondary btn-sm" type="button" id="apkImportSyncBtn">Impor Hasil Sinkron</button>
+            </div>
           </div>
           <div id="cloudSignedInBox" class="hidden">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
@@ -2083,7 +2162,7 @@
         </div>
 
         <div class="card" style="text-align:center;" id="appUpdateCard">
-          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.1.0</div>
+          <div style="font-weight:700;" id="appVersionTitle">Catat Mobilku v3.2.0</div>
           <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Offline-first · Data tersimpan lokal &amp; sinkron cloud</div>
           <div class="btn-row" style="margin-top:12px;">
             <button class="btn btn-primary btn-sm" type="button" id="checkUpdateBtn">Cek Update</button>
@@ -4224,11 +4303,35 @@
               throw new Error('Format JSON tidak dikenali.');
             }
             var sanitized = sanitizeImportedState(imported);
+            // Preserve local-only media & preferences when importing a cloud sync JSON
+            var photoById = {};
+            (state.expenses || []).forEach(function(e) {
+              if (e.id && e.photo) photoById[e.id] = e.photo;
+            });
+            var localBudgets = (state.budgets && typeof state.budgets === 'object') ? state.budgets : {};
+            var localFuelPrices = (state.fuelPrices && typeof state.fuelPrices === 'object') ? state.fuelPrices : {};
+            var localFuelPriceDates = (state.fuelPriceDates && typeof state.fuelPriceDates === 'object') ? state.fuelPriceDates : {};
+            var localBarcodes = (state.pertaminaBarcodes && typeof state.pertaminaBarcodes === 'object') ? state.pertaminaBarcodes : {};
+
+            sanitized.budgets = Object.assign({}, localBudgets, sanitized.budgets || {});
+            sanitized.fuelPrices = Object.assign({}, localFuelPrices, sanitized.fuelPrices || {});
+            sanitized.fuelPriceDates = Object.assign({}, localFuelPriceDates, sanitized.fuelPriceDates || {});
+            sanitized.pertaminaBarcodes = Object.assign({}, localBarcodes, sanitized.pertaminaBarcodes || {});
+            sanitized.expenses.forEach(function(e) {
+              if (!e.photo && photoById[e.id]) e.photo = photoById[e.id];
+            });
+            var presetContacts = defaultState().contacts;
+            var customContacts = sanitized.contacts.filter(function(c) { return !c.preset; });
+            sanitized.contacts = presetContacts.concat(customContacts);
+
             state = sanitized;
             applyTheme(state.theme || 'light');
             if (saveState()) {
               renderAll();
-              showToast('Backup berhasil dipulihkan!');
+              if (typeof updateSyncPortalSummary === 'function') updateSyncPortalSummary();
+              showToast(document.body.classList.contains('sync-only-mode')
+                ? 'Backup APK dimuat! Menyinkronkan ke Cloud...'
+                : 'Data berhasil dipulihkan (foto & barcode lokal tetap aman)!');
             }
           } catch (err) {
             showToast('Gagal restore: ' + err.message);
@@ -5365,6 +5468,7 @@
           applyTheme(state.theme || 'light');
           saveState(true);
           renderAll();
+          if (typeof updateSyncPortalSummary === 'function') updateSyncPortalSummary();
         },
         showToast: showToast,
         sanitizeId: sanitizeId,
@@ -5373,9 +5477,65 @@
         safeNumber: safeNumber
       };
 
+      // ===== Portal Sinkronisasi Web (web khusus sinkron; APK selalu menampilkan aplikasi penuh) =====
+      function updateSyncPortalSummary() {
+        var el = document.getElementById('syncPortalSummary');
+        if (!el) return;
+        var vCount = (state.vehicles || []).length;
+        var eCount = (state.expenses || []).length;
+        var rCount = (state.reminders || []).length;
+        el.textContent = vCount + ' mobil · ' + eCount + ' catatan · ' + rCount + ' pengingat';
+      }
+
+      var isFullPreviewQuery = false;
+      try {
+        isFullPreviewQuery = new URLSearchParams(window.location.search).get('full') === '1';
+      } catch (e) {}
+      var isWebSyncOnly = !window.AndroidBridge && !isFullPreviewQuery;
+
+      if (isWebSyncOnly) {
+        document.body.classList.add('sync-only-mode');
+        var authCard = document.getElementById('cloudAuthCard');
+        var authSlot = document.getElementById('syncPortalAuthSlot');
+        if (authCard && authSlot) authSlot.appendChild(authCard);
+        var hdrSub = document.getElementById('headerSubtitle');
+        if (hdrSub) hdrSub.textContent = 'Portal Sinkronisasi Cloud';
+      }
+
+      var apkExpBtn = document.getElementById('apkExportSyncBtn');
+      if (apkExpBtn) apkExpBtn.addEventListener('click', window.exportBackupJson);
+      var apkImpBtn = document.getElementById('apkImportSyncBtn');
+      if (apkImpBtn) apkImpBtn.addEventListener('click', function() {
+        document.getElementById('restoreJsonInput').click();
+      });
+
+      var portalExpBtn = document.getElementById('syncPortalExportBtn');
+      if (portalExpBtn) portalExpBtn.addEventListener('click', function() {
+        var payload = JSON.stringify({
+          theme: state.theme || 'light',
+          activeVehicleId: state.activeVehicleId,
+          vehicles: state.vehicles || [],
+          expenses: (state.expenses || []).map(function(e) {
+            return {
+              id: e.id, vehicleId: e.vehicleId, date: e.date, category: e.category,
+              title: e.title, amount: e.amount, odometer: e.odometer, liters: e.liters,
+              note: e.note || '', photo: null
+            };
+          }),
+          reminders: state.reminders || [],
+          contacts: (state.contacts || []).filter(function(c) { return !c.preset; })
+        }, null, 2);
+        downloadBlob(payload, 'catat_mobilku_sync_' + todayIso() + '.json', 'application/json');
+        showToast('File sinkron siap! Impor di APK lewat Setelan → Impor Hasil Sinkron.');
+      });
+      var portalImpBtn = document.getElementById('syncPortalImportBtn');
+      if (portalImpBtn) portalImpBtn.addEventListener('click', function() {
+        document.getElementById('restoreJsonInput').click();
+      });
+
       // ===== Cek Update (same-origin sw.js check + Service Worker update + tautan APK terbaru) =====
-      var APP_VERSION = 'v3.1.0';
-      var EXPECTED_SW_CACHE = 'catat-mobilku-v8';
+      var APP_VERSION = 'v3.2.0';
+      var EXPECTED_SW_CACHE = 'catat-mobilku-v9';
       var swRegistrationRef = null;
       var checkUpdateBtn = document.getElementById('checkUpdateBtn');
       var applyUpdateBtn = document.getElementById('applyUpdateBtn');
@@ -5409,9 +5569,9 @@
       if (checkUpdateBtn) {
         checkUpdateBtn.addEventListener('click', function() {
           if (window.AndroidBridge) {
-            setUpdateStatus('Mode offline APK aktif. Membuka versi terbaru...', true);
-            if (typeof window.AndroidBridge.openOnlineMode === 'function') {
-              window.AndroidBridge.openOnlineMode();
+            setUpdateStatus('Membuka halaman unduhan APK terbaru...', true);
+            if (typeof window.AndroidBridge.openUpdatesPage === 'function') {
+              window.AndroidBridge.openUpdatesPage();
             } else {
               showToast('Ketuk "Unduh APK Terbaru" untuk mengambil rilis terkini.');
             }
@@ -5473,6 +5633,7 @@
 
       // Boot
       applyTheme(state.theme || 'light');
+      updateSyncPortalSummary();
       renderAll();
     })();
   </script>
@@ -5586,8 +5747,11 @@
     }
 
     if (isAndroidWebView) {
-      if (signInBtn) signInBtn.textContent = 'Buka Mode Online (Login Google)';
-      showOpenBrowserFallback('Anda sedang membuka mode offline APK. Aktifkan internet lalu ketuk "Buka Mode Online (Login Google)" untuk masuk & memulihkan riwayat dari cloud, atau gunakan Backup / Restore JSON.');
+      if (signInBtn) signInBtn.textContent = 'Buka Sinkron Google (Web)';
+      const apkTransferRow = document.getElementById('apkSyncTransferRow');
+      if (apkTransferRow) apkTransferRow.classList.remove('hidden');
+      showNote('Pemakaian harian online maupun offline tetap di APK ini. Halaman web hanya dibuka untuk Login Google & sinkronisasi data.');
+      if (openBrowserLink) openBrowserLink.classList.add('hidden');
     }
 
     let auth = null;
@@ -6028,7 +6192,7 @@
 
     async function initFirebase() {
       if (isAndroidWebView) {
-        setBadge('Offline / APK', 'badge-warn');
+        setBadge('Sinkron via Web', 'badge-info');
         return;
       }
       try {
@@ -6077,11 +6241,11 @@
       signInBtn.addEventListener('click', async () => {
         showErr('');
         if (isAndroidWebView) {
-          if (window.AndroidBridge && typeof window.AndroidBridge.openOnlineMode === 'function') {
-            window.AndroidBridge.openOnlineMode();
+          if (window.AndroidBridge && typeof window.AndroidBridge.openSyncWeb === 'function') {
+            window.AndroidBridge.openSyncWeb();
             return;
           }
-          showOpenBrowserFallback('Google memblokir login popup di dalam Android WebView. Silakan buka di browser untuk masuk dengan Google.');
+          showOpenBrowserFallback('Google memblokir login popup di dalam Android WebView. Silakan buka halaman sinkron web untuk masuk dengan Google.');
           return;
         }
         try {
