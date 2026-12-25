@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Catat Mobilku — Aplikasi pencatat pengeluaran, BBM, servis, pengingat perawatan, dan kontak darurat mobil offline.">
-  <meta name="theme-color" content="#FFFFFF" id="metaThemeColor">
+  <meta name="theme-color" content="#0F766E" id="metaThemeColor">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com wss://*.firebaseio.com; frame-src https://catat-mobilku-2026.firebaseapp.com https://accounts.google.com; form-action 'none'; base-uri 'none'; object-src 'none';">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Cpath d='M16 40h32l-3-13-4-9H23l-4 9-3 13z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='40' r='4.5' fill='%23fff'/%3E%3Ccircle cx='42' cy='40' r='4.5' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com wss://*.firebaseio.com; frame-src https://catat-mobilku-2026.firebaseapp.com https://accounts.google.com; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none';">
   <title>Catat Mobilku</title>
   <style>
     :root {
@@ -230,7 +233,7 @@
       color: #FFFFFF;
       border: none;
       position: relative;
-      overflow: hidden;
+      overflow: clip;
       box-shadow: var(--shadow-md);
     }
 
@@ -363,12 +366,19 @@
       letter-spacing: -0.01em;
     }
 
+    .section-head .btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .link-btn {
       font-size: 13px;
       font-weight: 600;
       color: var(--primary-text);
       padding: 4px 6px;
       border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Stats grid */
@@ -1209,7 +1219,7 @@
       line-height: 1.5;
     }
 
-    .safety-box strong {
+    .safety-box > strong {
       color: var(--warning);
       display: block;
       margin-bottom: 4px;
@@ -1261,6 +1271,199 @@
       font-size: 12px;
       line-height: 1.45;
       margin-top: 10px;
+    }
+
+    /* Modern v3 additions: Budget, Health Score, Quick Fuel, Wrapped, Custom File Input */
+    .chip-row {
+      padding-right: 16px;
+      mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+    }
+
+    .export-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .export-grid-3 .btn {
+      padding: 8px 6px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .meter-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meter-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .meter-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .meter-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.3s ease, background 0.2s ease;
+    }
+
+    .meter-fill.warn { background: #D97706; }
+    .meter-fill.danger { background: #DC2626; }
+    .meter-fill.ok { background: #16A34A; }
+
+    .health-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .health-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+      background: conic-gradient(var(--primary) var(--deg, 360deg), var(--surface-alt) 0deg);
+      position: relative;
+    }
+
+    .health-ring::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: var(--surface);
+    }
+
+    .health-ring span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .preset-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .preset-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .file-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .file-name-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
+    }
+
+    /* Car Wrapped preview card */
+    .wrapped-card {
+      background: linear-gradient(155deg, #0F172A 0%, #115E59 60%, #0D9488 100%);
+      color: #F8FAFC;
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+    }
+
+    .wrapped-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .wrapped-persona {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+
+    .wrapped-car {
+      font-size: 13px;
+      opacity: 0.86;
+      margin-bottom: 16px;
+    }
+
+    .wrapped-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .wrapped-stat {
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .wrapped-stat-label {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .wrapped-stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 2px;
     }
   </style>
 </head>
@@ -1327,7 +1530,7 @@
             <div class="stat-sub" id="statAllCount">0 catatan</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Konsumsi BBM</div>
+            <div class="stat-label" id="statEffLabel">Konsumsi BBM</div>
             <div class="stat-value tabular" id="statKmPerL">-</div>
             <div class="stat-sub">Rata-rata estimasi</div>
           </div>
@@ -1338,12 +1541,41 @@
           </div>
         </div>
 
+        <div class="card meter-card" id="homeBudgetCard">
+          <div class="meter-head">
+            <div>
+              <h3 class="meter-title">Budget Bulan Ini</h3>
+              <div class="meter-sub" id="homeBudgetText">Belum diatur · tap untuk atur target bulanan</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge badge-neutral" id="homeBudgetBadge">Atur</span>
+              <button class="btn btn-secondary btn-sm" type="button" style="min-height:30px;padding:4px 9px;font-size:12px;" onclick="openBudgetModal()">Ubah</button>
+            </div>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="homeBudgetFill" style="width:0%;"></div>
+          </div>
+        </div>
+
+        <div class="card" id="homeHealthCard">
+          <div class="health-row">
+            <div class="health-ring tabular" id="homeHealthRing" style="--deg:360deg;">
+              <span id="homeHealthScore">100</span>
+            </div>
+            <div style="min-width:0;flex:1;">
+              <h3 class="meter-title">Skor Kesehatan Mobil</h3>
+              <div class="meter-sub" id="homeHealthDesc">Semua perawatan terpantau aman.</div>
+            </div>
+            <span class="badge badge-ok" id="homeHealthBadge">Prima</span>
+          </div>
+        </div>
+
         <div class="quick-grid quick-grid-6">
           <button class="quick-btn" type="button" onclick="openExpenseModal('BBM')">
             <span class="quick-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v18"></path><path d="M3 10h10"></path><path d="M14 7h2a2 2 0 0 1 2 2v6a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9l-3-3"></path></svg>
             </span>
-            Catat BBM
+            <span id="quickFuelLabel">Catat BBM</span>
           </button>
           <button class="quick-btn" type="button" onclick="openExpenseModal('Servis')">
             <span class="quick-icon">
@@ -1393,7 +1625,7 @@
       <!-- TAB: CATATAN -->
       <section class="tab-panel" id="tab-catatan">
         <div class="filter-bar">
-          <input type="search" class="search-input" id="searchExpense" placeholder="Cari catatan, bengkel, SPBU, atau nominal...">
+          <input type="search" class="search-input" id="searchExpense" placeholder="Cari catatan, SPBU, nominal...">
           <div class="chip-row" id="categoryFilterChips"></div>
         </div>
         <div class="section-head" style="margin-top:0;">
@@ -1406,7 +1638,7 @@
       <!-- TAB: PENGINGAT -->
       <section class="tab-panel" id="tab-pengingat">
         <div class="section-head" style="margin-top:0;">
-          <h3 class="section-title">Pengingat Perawatan & Pajak</h3>
+          <h3 class="section-title">Pengingat Perawatan &amp; Pajak</h3>
           <button class="btn btn-primary btn-sm" type="button" onclick="openReminderModal()">+ Tambah</button>
         </div>
         <div class="btn-row" style="margin-bottom:14px;">
@@ -1437,11 +1669,12 @@
               <button class="btn btn-primary btn-block" type="button" onclick="printReportPdf()">Cetak / PDF</button>
             </div>
           </div>
-          <div class="btn-row" style="margin-top:10px;">
+          <div class="export-grid-3">
             <button class="btn btn-secondary btn-sm" type="button" onclick="exportExpensesCsv()">Ekspor CSV</button>
             <button class="btn btn-secondary btn-sm" type="button" onclick="exportBackupJson()">Backup JSON</button>
-            <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('restoreJsonInput').click()">Restore JSON</button>
+            <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('restoreJsonInput').click()">Restore</button>
           </div>
+          <button class="btn btn-primary btn-sm btn-block" type="button" style="margin-top:8px;" onclick="openWrappedModal()">Buat Kartu Car Wrapped (Share)</button>
         </div>
 
         <div class="stats-grid">
@@ -1456,12 +1689,12 @@
             <div class="stat-sub" id="repMonthSpan">-</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Total BBM</div>
+            <div class="stat-label" id="repFuelLabel">Total BBM</div>
             <div class="stat-value tabular" id="repLiters">0 L</div>
             <div class="stat-sub" id="repFuelCost">Rp0</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">Konsumsi Rata-rata</div>
+            <div class="stat-label" id="repEffLabel">Konsumsi Rata-rata</div>
             <div class="stat-value tabular" id="repKmPerL">-</div>
             <div class="stat-sub" id="repCostPerKm">-</div>
           </div>
@@ -1542,7 +1775,7 @@
           </div>
           <div id="cloudSignedOutBox">
             <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px;">
-              Masuk dengan akun Google untuk mencadangkan dan menyinkronkan riwayat lengkap (kendaraan, transaksi, pengingat, &amp; kontak kustom) ke Cloud Firestore (<code>catat-mobilku-db</code>).
+              Masuk dengan akun Google untuk mencadangkan dan menyinkronkan riwayat lengkap (kendaraan, transaksi, pengingat, &amp; kontak kustom) secara aman di cloud.
             </div>
             <div class="btn-row">
               <button class="btn btn-primary" type="button" id="googleSignInBtn">Masuk dengan Google</button>
@@ -1650,6 +1883,11 @@
             </select>
           </div>
         </div>
+        <div class="form-group" id="quickFuelPresetGroup">
+          <label class="form-label">Quick-Log 1-Tap (estimasi harga — bebas ubah)</label>
+          <div class="preset-grid" id="fuelTypePresets"></div>
+          <div class="preset-grid" id="fuelAmountPresets"></div>
+        </div>
         <div class="form-group">
           <label class="form-label" for="expTitle">Judul / Lokasi (SPBU / Bengkel)</label>
           <input class="field-input" type="text" id="expTitle" placeholder="Contoh: Isi Pertamax Shell" required>
@@ -1665,7 +1903,7 @@
           </div>
         </div>
         <div class="form-group" id="fuelLitersGroup">
-          <label class="form-label" for="expLiters">Jumlah Liter BBM (opsional)</label>
+          <label class="form-label" for="expLiters" id="fuelLitersLabel">Jumlah Liter BBM (opsional)</label>
           <input class="field-input tabular" type="number" id="expLiters" min="0" step="0.01" placeholder="Contoh: 20.5">
         </div>
         <div class="form-group">
@@ -1673,8 +1911,12 @@
           <textarea class="field-textarea" id="expNote" rows="2" placeholder="Detail pekerjaan, jenis oli, atau keterangan lain"></textarea>
         </div>
         <div class="form-group">
-          <label class="form-label" for="expPhotoInput">Foto Nota / Struk (kamera atau galeri)</label>
-          <input class="field-input" type="file" id="expPhotoInput" accept="image/jpeg,image/png,image/webp">
+          <label class="form-label">Foto Nota / Struk (kamera atau galeri)</label>
+          <input class="hidden" type="file" id="expPhotoInput" accept="image/jpeg,image/png,image/webp">
+          <div class="file-picker-row">
+            <button class="btn btn-secondary btn-sm" type="button" onclick="document.getElementById('expPhotoInput').click()">Pilih / Ambil Foto</button>
+            <span class="file-name-label" id="expPhotoFileName">Belum ada foto dipilih</span>
+          </div>
           <div class="photo-preview-wrap hidden" id="expPhotoPreviewWrap">
             <img class="photo-preview" id="expPhotoPreview" alt="Pratinjau foto nota">
             <button class="btn btn-danger btn-sm" type="button" onclick="clearExpensePhoto()">Hapus Foto</button>
@@ -1884,10 +2126,75 @@
         <a class="btn btn-primary btn-sm hidden" id="tollShareWaBtn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Kirim Lokasi ke WA</a>
       </div>
       <div class="form-group" style="margin-bottom:8px;">
-        <input class="search-input" type="search" id="searchTollContact" placeholder="Cari ruas tol: Cipali, Merak, Jasa Marga, Sumatera...">
+        <input class="search-input" type="search" id="searchTollContact" placeholder="Cari ruas tol: Cipali, Merak...">
       </div>
       <div class="chip-row" id="tollRegionChips" style="margin-bottom:10px;"></div>
       <div id="tollContactsDirectory"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Budget Bulanan -->
+  <div class="modal-backdrop hidden" id="budgetModal" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="budgetModalTitle">Atur Budget Bulanan</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('budgetModal')" aria-label="Tutup">✕</button>
+      </div>
+      <form id="budgetForm">
+        <div class="form-group">
+          <label class="form-label" for="budgetAmountInput">Target Maksimal per Bulan (Rp)</label>
+          <input class="field-input tabular" type="number" id="budgetAmountInput" min="0" step="50000" placeholder="Contoh: 1500000" required>
+        </div>
+        <div class="preset-grid" style="margin-bottom:14px;">
+          <button type="button" class="preset-pill" data-budget-preset="500000">Rp500rb</button>
+          <button type="button" class="preset-pill" data-budget-preset="1000000">Rp1jt</button>
+          <button type="button" class="preset-pill" data-budget-preset="1500000">Rp1,5jt</button>
+          <button type="button" class="preset-pill" data-budget-preset="2500000">Rp2,5jt</button>
+          <button type="button" class="preset-pill" data-budget-preset="5000000">Rp5jt</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('budgetModal')">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Kartu Car Wrapped (Shareable) -->
+  <div class="modal-backdrop hidden" id="wrappedModal" role="dialog" aria-modal="true" aria-labelledby="wrappedModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="wrappedModalTitle">Car Wrapped</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('wrappedModal')" aria-label="Tutup">✕</button>
+      </div>
+      <div class="wrapped-card" id="wrappedCardPreview">
+        <span class="wrapped-tag" id="wrappedPeriodTag">RINGKASAN</span>
+        <h4 class="wrapped-persona" id="wrappedPersona">Driver Telaten</h4>
+        <div class="wrapped-car" id="wrappedCarLabel">-</div>
+        <div class="wrapped-grid">
+          <div class="wrapped-stat">
+            <div class="wrapped-stat-label">Total Pengeluaran</div>
+            <div class="wrapped-stat-val tabular" id="wrappedTotal">Rp0</div>
+          </div>
+          <div class="wrapped-stat">
+            <div class="wrapped-stat-label" id="wrappedEffLabel">Konsumsi</div>
+            <div class="wrapped-stat-val tabular" id="wrappedEff">-</div>
+          </div>
+          <div class="wrapped-stat">
+            <div class="wrapped-stat-label">Kategori Terbesar</div>
+            <div class="wrapped-stat-val" id="wrappedTopCat">-</div>
+          </div>
+          <div class="wrapped-stat">
+            <div class="wrapped-stat-label">Skor Kesehatan</div>
+            <div class="wrapped-stat-val tabular" id="wrappedHealth">100/100</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-sm" type="button" id="downloadWrappedPngBtn">Unduh PNG (Story)</button>
+        <a class="btn btn-secondary btn-sm" id="shareWrappedWaLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Share ke WA</a>
+      </div>
+      <button class="btn btn-secondary btn-sm btn-block" type="button" id="copyWrappedTextBtn">Salin Ringkasan Teks</button>
     </div>
   </div>
 
@@ -2031,6 +2338,7 @@
         return {
           theme: 'light',
           activeVehicleId: vId,
+          budgets: { veh_demo_1: 1500000 },
           vehicles: [
             {
               id: vId,
@@ -2233,9 +2541,19 @@
           ? raw.activeVehicleId
           : fallbackVehId;
 
+        var budgets = {};
+        if (raw.budgets && typeof raw.budgets === 'object' && !Array.isArray(raw.budgets)) {
+          Object.keys(raw.budgets).forEach(function(k) {
+            if (validVehicleIds[k]) {
+              budgets[k] = Math.round(safeNumber(raw.budgets[k], 0, 1000000000));
+            }
+          });
+        }
+
         return {
           theme: raw.theme === 'dark' ? 'dark' : 'light',
           activeVehicleId: activeVehicleId,
+          budgets: budgets,
           vehicles: vehicles,
           expenses: expenses,
           reminders: reminders,
@@ -2359,7 +2677,7 @@
           pengaturan: 'Garasi, tema & kontak darurat'
         };
         document.getElementById('headerSubtitle').textContent = titles[tabName] || '';
-        document.getElementById('fabBtn').classList.toggle('hidden', tabName === 'pengaturan' || tabName === 'laporan');
+        document.getElementById('fabBtn').classList.toggle('hidden', tabName !== 'beranda');
         window.scrollTo({ top: 0, behavior: 'auto' });
         renderAll();
       };
@@ -2552,12 +2870,19 @@
         var allTotal = expenses.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
         var fuelStats = computeFuelStats(expenses);
 
+        var isEv = v.fuel === 'Listrik';
+        document.getElementById('statEffLabel').textContent = isEv ? 'Efisiensi Energi' : 'Konsumsi BBM';
+        document.getElementById('quickFuelLabel').textContent = isEv ? 'Isi Daya' : 'Catat BBM';
+
         document.getElementById('statMonthTotal').textContent = formatRp(monthTotal);
         document.getElementById('statMonthCount').textContent = monthExpenses.length + ' catatan';
         document.getElementById('statAllTotal').textContent = formatRp(allTotal);
         document.getElementById('statAllCount').textContent = expenses.length + ' catatan';
-        document.getElementById('statKmPerL').textContent = fuelStats.kmPerL ? fuelStats.kmPerL.toFixed(1) + ' km/L' : '-';
+        document.getElementById('statKmPerL').textContent = fuelStats.kmPerL ? fuelStats.kmPerL.toFixed(1) + (isEv ? ' km/kWh' : ' km/L') : '-';
         document.getElementById('statCostPerKm').textContent = fuelStats.costPerKm ? formatRp(fuelStats.costPerKm) : '-';
+
+        renderBudgetCard(v, monthTotal);
+        renderHealthCard(v);
 
         var reminders = getVehicleReminders(v.id).filter(function(r) { return !r.done; }).slice(0, 2);
         document.getElementById('homeRemindersList').innerHTML = reminders.length
@@ -2641,13 +2966,16 @@
         var fuelCost = fuelRows.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
         var fuelStats = computeFuelStats(list);
 
+        var isEvRep = Boolean(v && v.fuel === 'Listrik');
+        document.getElementById('repFuelLabel').textContent = isEvRep ? 'Total Energi' : 'Total BBM';
+        document.getElementById('repEffLabel').textContent = isEvRep ? 'Efisiensi Energi' : 'Konsumsi Rata-rata';
         document.getElementById('repTotal').textContent = formatRp(total);
         document.getElementById('repCount').textContent = list.length + ' transaksi';
         document.getElementById('repAvgMonth').textContent = formatRp(list.length ? total / monthCount : 0);
         document.getElementById('repMonthSpan').textContent = list.length ? monthCount + ' bulan aktif' : '-';
-        document.getElementById('repLiters').textContent = liters.toFixed(1) + ' L';
+        document.getElementById('repLiters').textContent = liters.toFixed(1) + (isEvRep ? ' kWh' : ' L');
         document.getElementById('repFuelCost').textContent = formatRp(fuelCost);
-        document.getElementById('repKmPerL').textContent = fuelStats.kmPerL ? fuelStats.kmPerL.toFixed(1) + ' km/L' : '-';
+        document.getElementById('repKmPerL').textContent = fuelStats.kmPerL ? fuelStats.kmPerL.toFixed(1) + (isEvRep ? ' km/kWh' : ' km/L') : '-';
         document.getElementById('repCostPerKm').textContent = fuelStats.costPerKm ? formatRp(fuelStats.costPerKm) + '/km' : '-';
 
         // Category breakdown
@@ -2795,6 +3123,7 @@
         document.getElementById('expLiters').value = '';
         document.getElementById('expNote').value = '';
         document.getElementById('expPhotoInput').value = '';
+        document.getElementById('expPhotoFileName').textContent = 'Belum ada foto dipilih';
         pendingPhotoData = null;
         document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
         toggleLitersField();
@@ -2818,8 +3147,10 @@
         if (pendingPhotoData) {
           document.getElementById('expPhotoPreview').src = pendingPhotoData;
           document.getElementById('expPhotoPreviewWrap').classList.remove('hidden');
+          document.getElementById('expPhotoFileName').textContent = 'Foto nota tersimpan';
         } else {
           document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
+          document.getElementById('expPhotoFileName').textContent = 'Belum ada foto dipilih';
         }
         toggleLitersField();
         openModal('expenseModal');
@@ -2838,11 +3169,18 @@
         document.getElementById('expPhotoInput').value = '';
         document.getElementById('expPhotoPreview').src = '';
         document.getElementById('expPhotoPreviewWrap').classList.add('hidden');
+        document.getElementById('expPhotoFileName').textContent = 'Belum ada foto dipilih';
       };
 
       function toggleLitersField() {
         var isFuel = document.getElementById('expCategory').value === 'BBM';
+        var v = getActiveVehicle();
+        var isEv = Boolean(v && v.fuel === 'Listrik');
         document.getElementById('fuelLitersGroup').classList.toggle('hidden', !isFuel);
+        document.getElementById('quickFuelPresetGroup').classList.toggle('hidden', !isFuel);
+        document.getElementById('fuelLitersLabel').textContent = isEv ? 'Energi Pengisian (kWh, opsional)' : 'Jumlah Liter BBM (opsional)';
+        document.getElementById('expLiters').placeholder = isEv ? 'Contoh: 35.5' : 'Contoh: 20.5';
+        if (isFuel && typeof renderFuelPresets === 'function') renderFuelPresets();
       }
 
       document.getElementById('expCategory').addEventListener('change', toggleLitersField);
@@ -2862,6 +3200,7 @@
           ev.target.value = '';
           return;
         }
+        document.getElementById('expPhotoFileName').textContent = safeText(file.name || 'Foto dipilih', 40, false);
         var reader = new FileReader();
         reader.onload = function(loadEv) {
           var img = new Image();
@@ -3553,6 +3892,325 @@
       });
       document.getElementById('searchTollContact').addEventListener('input', renderTollDirectory);
 
+      // ===== Fitur Kekinian v3: Budget Bulanan, Skor Kesehatan, Quick-Log BBM/EV & Car Wrapped =====
+      var FUEL_PRESETS = [
+        { key: 'pertalite', label: 'Pertalite', price: 10000, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertalite SPBU' },
+        { key: 'pertamax', label: 'Pertamax', price: 12950, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertamax SPBU' },
+        { key: 'turbo', label: 'Turbo', price: 14500, unit: 'L', fuelType: 'Bensin', title: 'Isi Pertamax Turbo' },
+        { key: 'dexlite', label: 'Dexlite', price: 13800, unit: 'L', fuelType: 'Solar', title: 'Isi Dexlite SPBU' },
+        { key: 'spklu', label: 'SPKLU EV', price: 2466, unit: 'kWh', fuelType: 'Listrik', title: 'Isi Daya SPKLU' }
+      ];
+      var AMOUNT_PRESETS = [50000, 100000, 200000, 300000];
+      var selectedFuelPresetKey = 'pertamax';
+
+      function renderFuelPresets() {
+        var typeWrap = document.getElementById('fuelTypePresets');
+        var amtWrap = document.getElementById('fuelAmountPresets');
+        if (!typeWrap || !amtWrap) return;
+        var v = getActiveVehicle();
+        var isEv = Boolean(v && v.fuel === 'Listrik');
+        var list = isEv
+          ? FUEL_PRESETS.filter(function(p) { return p.fuelType === 'Listrik'; })
+          : FUEL_PRESETS.filter(function(p) { return p.fuelType !== 'Listrik'; });
+        if (!list.some(function(p) { return p.key === selectedFuelPresetKey; })) {
+          selectedFuelPresetKey = list[0].key;
+        }
+        typeWrap.innerHTML = list.map(function(p) {
+          var cls = p.key === selectedFuelPresetKey ? 'preset-pill active' : 'preset-pill';
+          return '<button type="button" class="' + cls + '" data-fuel-key="' + esc(p.key) + '">' + esc(p.label) + ' (~' + formatRp(p.price) + '/' + p.unit + ')</button>';
+        }).join('');
+        amtWrap.innerHTML = AMOUNT_PRESETS.map(function(amt) {
+          return '<button type="button" class="preset-pill" data-fuel-amt="' + amt + '">+' + (amt / 1000) + 'rb</button>';
+        }).join('');
+      }
+
+      document.getElementById('fuelTypePresets').addEventListener('click', function(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-fuel-key]') : null;
+        if (!btn) return;
+        selectedFuelPresetKey = btn.getAttribute('data-fuel-key');
+        var preset = FUEL_PRESETS.find(function(p) { return p.key === selectedFuelPresetKey; });
+        if (preset) {
+          if (!document.getElementById('expTitle').value.trim()) {
+            document.getElementById('expTitle').value = preset.title;
+          }
+          var curAmt = Number(document.getElementById('expAmount').value) || 0;
+          if (curAmt > 0) {
+            document.getElementById('expLiters').value = (curAmt / preset.price).toFixed(2);
+          }
+        }
+        renderFuelPresets();
+      });
+
+      document.getElementById('fuelAmountPresets').addEventListener('click', function(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-fuel-amt]') : null;
+        if (!btn) return;
+        var amt = Number(btn.getAttribute('data-fuel-amt')) || 0;
+        var preset = FUEL_PRESETS.find(function(p) { return p.key === selectedFuelPresetKey; }) || FUEL_PRESETS[1];
+        document.getElementById('expAmount').value = amt;
+        if (!document.getElementById('expTitle').value.trim()) {
+          document.getElementById('expTitle').value = preset.title;
+        }
+        if (preset.price > 0) {
+          document.getElementById('expLiters').value = (amt / preset.price).toFixed(2);
+        }
+      });
+
+      function renderBudgetCard(vehicle, monthTotal) {
+        if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+        var budget = Number(state.budgets[vehicle.id]) || 0;
+        var textEl = document.getElementById('homeBudgetText');
+        var badgeEl = document.getElementById('homeBudgetBadge');
+        var fillEl = document.getElementById('homeBudgetFill');
+        if (!textEl || !badgeEl || !fillEl) return;
+        if (budget <= 0) {
+          textEl.textContent = 'Belum diatur · tekan Ubah untuk set target bulanan';
+          badgeEl.textContent = 'Atur';
+          badgeEl.className = 'badge badge-neutral';
+          fillEl.style.width = '0%';
+          fillEl.className = 'meter-fill';
+          return;
+        }
+        var pct = Math.round((monthTotal / budget) * 100);
+        var clamped = Math.max(2, Math.min(100, pct));
+        var diff = budget - monthTotal;
+        if (pct >= 100) {
+          textEl.textContent = formatRp(monthTotal) + ' / ' + formatRp(budget) + ' · Lewat ' + formatRp(Math.abs(diff));
+          badgeEl.textContent = pct + '% · Lewat';
+          badgeEl.className = 'badge badge-danger';
+          fillEl.className = 'meter-fill danger';
+        } else if (pct >= 75) {
+          textEl.textContent = formatRp(monthTotal) + ' / ' + formatRp(budget) + ' · Sisa ' + formatRp(diff);
+          badgeEl.textContent = pct + '% · Boros';
+          badgeEl.className = 'badge badge-warn';
+          fillEl.className = 'meter-fill warn';
+        } else {
+          textEl.textContent = formatRp(monthTotal) + ' / ' + formatRp(budget) + ' · Sisa ' + formatRp(diff);
+          badgeEl.textContent = pct + '% · Aman';
+          badgeEl.className = 'badge badge-ok';
+          fillEl.className = 'meter-fill ok';
+        }
+        fillEl.style.width = clamped + '%';
+      }
+
+      window.openBudgetModal = function() {
+        var v = getActiveVehicle();
+        if (!v) {
+          showToast('Tambahkan mobil terlebih dahulu di tab Setelan.');
+          return;
+        }
+        if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+        document.getElementById('budgetAmountInput').value = state.budgets[v.id] || 1500000;
+        openModal('budgetModal');
+      };
+
+      document.getElementById('budgetModal').addEventListener('click', function(ev) {
+        var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-budget-preset]') : null;
+        if (!btn) return;
+        document.getElementById('budgetAmountInput').value = Number(btn.getAttribute('data-budget-preset')) || 0;
+      });
+
+      document.getElementById('budgetForm').addEventListener('submit', function(ev) {
+        ev.preventDefault();
+        var v = getActiveVehicle();
+        if (!v) return;
+        if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+        state.budgets[v.id] = Math.round(safeNumber(document.getElementById('budgetAmountInput').value, 0, 1000000000));
+        saveState(true);
+        closeModal('budgetModal');
+        renderHomeTab();
+        showToast('Budget bulanan disimpan!');
+      });
+
+      function computeHealthScore(vehicle) {
+        var reminders = getVehicleReminders(vehicle.id).filter(function(r) { return !r.done; });
+        var overdue = 0;
+        var soon = 0;
+        reminders.forEach(function(r) {
+          var b = reminderBadge(r, vehicle.odometer);
+          if (b.cls === 'badge-danger') overdue++;
+          else if (b.cls === 'badge-warn') soon++;
+        });
+        var score = Math.max(20, Math.min(100, 100 - overdue * 22 - soon * 10));
+        return { score: score, overdue: overdue, soon: soon };
+      }
+
+      function renderHealthCard(vehicle) {
+        var info = computeHealthScore(vehicle);
+        var ring = document.getElementById('homeHealthRing');
+        var scoreEl = document.getElementById('homeHealthScore');
+        var descEl = document.getElementById('homeHealthDesc');
+        var badgeEl = document.getElementById('homeHealthBadge');
+        if (!ring || !scoreEl || !descEl || !badgeEl) return;
+        scoreEl.textContent = String(info.score);
+        var deg = Math.round((info.score / 100) * 360);
+        ring.style.setProperty('--deg', deg + 'deg');
+        if (info.score >= 85) {
+          ring.style.background = 'conic-gradient(#16A34A ' + deg + 'deg, var(--surface-alt) 0deg)';
+          badgeEl.textContent = 'Prima';
+          badgeEl.className = 'badge badge-ok';
+          descEl.textContent = info.soon ? info.soon + ' jadwal perawatan mendekat. Tetap terpantau!' : 'Semua perawatan & pajak terpantau aman.';
+        } else if (info.score >= 60) {
+          ring.style.background = 'conic-gradient(#D97706 ' + deg + 'deg, var(--surface-alt) 0deg)';
+          badgeEl.textContent = 'Perlu Cek';
+          badgeEl.className = 'badge badge-warn';
+          descEl.textContent = (info.overdue ? info.overdue + ' terlambat · ' : '') + info.soon + ' segera jatuh tempo.';
+        } else {
+          ring.style.background = 'conic-gradient(#DC2626 ' + deg + 'deg, var(--surface-alt) 0deg)';
+          badgeEl.textContent = 'Segera Servis';
+          badgeEl.className = 'badge badge-danger';
+          descEl.textContent = info.overdue + ' pengingat melewati jadwal. Cek tab Pengingat!';
+        }
+      }
+
+      var lastWrappedSummary = null;
+
+      function pickPersona(list, topCat, isEv, score) {
+        if (isEv) return 'Pioneer EV Ramah Lingkungan';
+        if (score >= 95 && list.length >= 3) return 'Driver Telaten & Rapi';
+        if (topCat === 'BBM') return 'Pejuang Jalanan & Road Trip';
+        if (topCat === 'Servis' || topCat === 'Ganti Oli') return 'Anak Bengkel Sayang Mobil';
+        if (topCat === 'Parkir & Tol') return 'Commuter Jalan Tol';
+        return 'Pemilik Mobil Cerdas';
+      }
+
+      window.openWrappedModal = function() {
+        var v = getActiveVehicle();
+        if (!v) {
+          showToast('Tambahkan mobil terlebih dahulu di tab Setelan.');
+          return;
+        }
+        var period = document.getElementById('reportPeriod').value;
+        var periodLabels = { all: 'SEMUA WAKTU', this_month: 'BULAN INI', last_3: '3 BULAN TERAKHIR', this_year: 'TAHUN INI' };
+        var list = filterExpensesByPeriod(getVehicleExpenses(v.id), period);
+        var total = list.reduce(function(s, e) { return s + (Number(e.amount) || 0); }, 0);
+        var catTotals = {};
+        list.forEach(function(e) { catTotals[e.category] = (catTotals[e.category] || 0) + (Number(e.amount) || 0); });
+        var topCat = '-';
+        var topVal = 0;
+        Object.keys(catTotals).forEach(function(k) {
+          if (catTotals[k] > topVal) { topVal = catTotals[k]; topCat = k; }
+        });
+        var isEv = v.fuel === 'Listrik';
+        var fuelStats = computeFuelStats(list);
+        var effText = fuelStats.kmPerL ? fuelStats.kmPerL.toFixed(1) + (isEv ? ' km/kWh' : ' km/L') : '-';
+        var health = computeHealthScore(v);
+        var persona = pickPersona(list, topCat, isEv, health.score);
+        var periodLabel = periodLabels[period] || 'RINGKASAN';
+
+        lastWrappedSummary = {
+          periodLabel: periodLabel,
+          persona: persona,
+          carName: v.name,
+          plate: v.plate,
+          totalText: formatRp(total),
+          effLabel: isEv ? 'Efisiensi EV' : 'Konsumsi BBM',
+          effText: effText,
+          topCat: topCat,
+          healthText: health.score + '/100'
+        };
+
+        document.getElementById('wrappedPeriodTag').textContent = 'CAR WRAPPED · ' + periodLabel;
+        document.getElementById('wrappedPersona').textContent = persona;
+        document.getElementById('wrappedCarLabel').textContent = v.name + ' (' + v.plate + ') · ' + list.length + ' catatan';
+        document.getElementById('wrappedTotal').textContent = lastWrappedSummary.totalText;
+        document.getElementById('wrappedEffLabel').textContent = lastWrappedSummary.effLabel;
+        document.getElementById('wrappedEff').textContent = effText;
+        document.getElementById('wrappedTopCat').textContent = topCat;
+        document.getElementById('wrappedHealth').textContent = lastWrappedSummary.healthText;
+
+        var shareText = 'Car Wrapped — ' + v.name + ' (' + v.plate + ')\n' +
+          'Persona: ' + persona + '\n' +
+          'Periode: ' + periodLabel + '\n' +
+          'Total Pengeluaran: ' + lastWrappedSummary.totalText + '\n' +
+          lastWrappedSummary.effLabel + ': ' + effText + '\n' +
+          'Kategori Terbesar: ' + topCat + '\n' +
+          'Skor Kesehatan Mobil: ' + lastWrappedSummary.healthText + '\n\n' +
+          'Dicatat pakai Catat Mobilku';
+        document.getElementById('shareWrappedWaLink').href = 'https://wa.me/?text=' + encodeURIComponent(shareText);
+        lastWrappedSummary.shareText = shareText;
+        openModal('wrappedModal');
+      };
+
+      document.getElementById('copyWrappedTextBtn').addEventListener('click', function() {
+        if (!lastWrappedSummary) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastWrappedSummary.shareText).then(function() {
+            showToast('Ringkasan berhasil disalin!');
+          }).catch(function() {
+            showToast('Gagal menyalin otomatis. Gunakan tombol Share ke WA.');
+          });
+        } else {
+          showToast('Gunakan tombol Share ke WA.');
+        }
+      });
+
+      document.getElementById('downloadWrappedPngBtn').addEventListener('click', function() {
+        if (!lastWrappedSummary) return;
+        var s = lastWrappedSummary;
+        var canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1350;
+        var ctx = canvas.getContext('2d');
+        var grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+        grad.addColorStop(0, '#0F172A');
+        grad.addColorStop(0.55, '#115E59');
+        grad.addColorStop(1, '#0D9488');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.arc(920, 180, 260, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.fillRect(80, 110, 420, 56);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 28px system-ui, sans-serif';
+        ctx.fillText('CAR WRAPPED · ' + s.periodLabel, 106, 148);
+
+        ctx.font = 'bold 64px system-ui, sans-serif';
+        ctx.fillText(s.persona.slice(0, 28), 80, 270);
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = '34px system-ui, sans-serif';
+        ctx.fillText(s.carName + ' · ' + s.plate, 80, 330);
+
+        var tiles = [
+          { lbl: 'Total Pengeluaran', val: s.totalText },
+          { lbl: s.effLabel, val: s.effText },
+          { lbl: 'Kategori Terbesar', val: s.topCat },
+          { lbl: 'Skor Kesehatan Mobil', val: s.healthText }
+        ];
+        tiles.forEach(function(t, idx) {
+          var col = idx % 2;
+          var row = Math.floor(idx / 2);
+          var x = 80 + col * 475;
+          var y = 440 + row * 250;
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.fillRect(x, y, 445, 210);
+          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          ctx.font = '30px system-ui, sans-serif';
+          ctx.fillText(t.lbl, x + 32, y + 68);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 50px system-ui, sans-serif';
+          ctx.fillText(String(t.val).slice(0, 18), x + 32, y + 146);
+        });
+
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = 'bold 34px system-ui, sans-serif';
+        ctx.fillText('Catat Mobilku', 80, 1210);
+        ctx.font = '26px system-ui, sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.68)';
+        ctx.fillText('fxnote11.github.io/catat-mobilku', 80, 1254);
+
+        var dataUrl = canvas.toDataURL('image/png');
+        var byteStr = atob(dataUrl.split(',')[1]);
+        var arr = new Uint8Array(byteStr.length);
+        for (var i = 0; i < byteStr.length; i++) arr[i] = byteStr.charCodeAt(i);
+        downloadBlob(new Blob([arr], { type: 'image/png' }), 'car_wrapped_' + todayIso() + '.png', 'image/png');
+        showToast('Kartu Car Wrapped PNG diunduh!');
+      });
+
       // Internal bridge for optional Firebase Auth & Firestore Cloud Sync module
       window.__cmApp = {
         getState: function() { return state; },
@@ -3561,7 +4219,9 @@
           (state.expenses || []).forEach(function(e) {
             if (e.id && e.photo) photoById[e.id] = e.photo;
           });
+          var localBudgets = (state.budgets && typeof state.budgets === 'object') ? state.budgets : {};
           var merged = sanitizeImportedState(nextRaw);
+          merged.budgets = Object.assign({}, localBudgets, merged.budgets || {});
           merged.expenses.forEach(function(e) {
             if (!e.photo && photoById[e.id]) e.photo = photoById[e.id];
           });
@@ -3580,6 +4240,13 @@
         safeText: safeText,
         safeNumber: safeNumber
       };
+
+      // Register PWA Service Worker on web origins only (skip inside Android WebView)
+      if ('serviceWorker' in navigator && !window.AndroidBridge && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('./sw.js').catch(function() {});
+        });
+      }
 
       // Boot
       applyTheme(state.theme || 'light');

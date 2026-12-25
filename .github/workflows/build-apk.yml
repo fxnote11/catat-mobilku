@@ -432,12 +432,13 @@ jobs:
                   private const val APP_ASSETS_PREFIX = "$APP_ORIGIN/assets/"
                   private const val MAX_EXPORT_BYTES = 15 * 1024 * 1024
                   private val ALLOWED_SCHEMES = setOf("tel", "mailto", "https", "http")
-                  private val ALLOWED_EXTENSIONS = setOf("csv", "json", "ics", "txt")
+                  private val ALLOWED_EXTENSIONS = setOf("csv", "json", "ics", "txt", "png")
                   private val ALLOWED_MIMES = setOf(
                       "text/csv",
                       "application/json",
                       "text/calendar",
                       "text/plain",
+                      "image/png",
                       "application/octet-stream"
                   )
               }
