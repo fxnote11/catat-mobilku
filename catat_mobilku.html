@@ -1554,6 +1554,83 @@
       padding: 7px 9px;
       font-size: 13px;
     }
+
+    .barcode-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+    }
+
+    .barcode-icon-box {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .barcode-thumb-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .barcode-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .barcode-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .barcode-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .barcode-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      line-height: 1.3;
+    }
+
+    .barcode-stage {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .barcode-stage img {
+      width: 100%;
+      max-width: 300px;
+      max-height: 52vh;
+      object-fit: contain;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -1605,6 +1682,20 @@
             </div>
             <button class="hero-btn" type="button" id="quickOdoBtn">Update KM</button>
           </div>
+        </div>
+
+        <div class="card barcode-card" id="homeBarcodeCard">
+          <div class="barcode-icon-box" id="homeBarcodeIcon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h3M20 14v3"></path></svg>
+          </div>
+          <button class="barcode-thumb-btn hidden" type="button" id="homeBarcodeThumbBtn" aria-label="Perbesar barcode Pertamina">
+            <img id="homeBarcodeThumbImg" alt="Barcode Pertamina">
+          </button>
+          <div class="barcode-meta">
+            <div class="barcode-title">Barcode Pertamina</div>
+            <div class="barcode-sub" id="homeBarcodeSub">Simpan QR MyPertamina (gambar) untuk scan cepat</div>
+          </div>
+          <button class="btn btn-primary btn-sm" type="button" id="homeBarcodeActionBtn" style="white-space:nowrap;flex-shrink:0;">Upload</button>
         </div>
 
         <div class="stats-grid">
@@ -1944,6 +2035,8 @@
 
   <!-- Hidden file input for JSON restore -->
   <input type="file" id="restoreJsonInput" class="hidden" accept=".json,application/json">
+  <!-- Hidden file input for Pertamina QR barcode image (raster formats only) -->
+  <input type="file" id="pertaminaBarcodeInput" class="hidden" accept="image/jpeg,image/png,image/webp">
 
   <!-- MODAL: Expense -->
   <div class="modal-backdrop hidden" id="expenseModal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
@@ -2316,6 +2409,29 @@
     </div>
   </div>
 
+  <!-- MODAL: Viewer Barcode Pertamina -->
+  <div class="modal-backdrop hidden" id="barcodeViewerModal" role="dialog" aria-modal="true" aria-labelledby="barcodeViewerTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="barcodeViewerTitle">Barcode Pertamina</h3>
+          <div style="font-size:12px;color:var(--text-muted);" id="barcodeViewerSub">-</div>
+        </div>
+        <button class="icon-btn" type="button" onclick="closeModal('barcodeViewerModal')" aria-label="Tutup">✕</button>
+      </div>
+      <div class="barcode-stage">
+        <img id="barcodeViewerImg" src="" alt="QR Barcode Pertamina">
+      </div>
+      <div class="fuel-price-meta" style="text-align:center;margin-bottom:12px;">
+        Naikkan kecerahan layar saat scan di SPBU · tersimpan lokal &amp; offline di perangkat
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-secondary btn-sm" type="button" id="replaceBarcodeBtn">Ganti Gambar</button>
+        <button class="btn btn-danger btn-sm" type="button" id="deleteBarcodeBtn">Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Lightbox (used by MainActivity.kt back button handler) -->
   <div id="lightbox" class="hidden" onclick="if(event.target===this) closeLightbox()">
     <button class="lb-close" type="button" onclick="closeLightbox()">Tutup ✕</button>
@@ -2487,6 +2603,7 @@
           budgets: { veh_demo_1: 1500000 },
           fuelPrices: {},
           fuelPriceDates: {},
+          pertaminaBarcodes: {},
           vehicles: [
             {
               id: vId,
@@ -2722,12 +2839,23 @@
           });
         }
 
+        var pertaminaBarcodes = {};
+        if (raw.pertaminaBarcodes && typeof raw.pertaminaBarcodes === 'object' && !Array.isArray(raw.pertaminaBarcodes)) {
+          Object.keys(raw.pertaminaBarcodes).forEach(function(k) {
+            if (validVehicleIds[k]) {
+              var safeUrl = sanitizeImageDataUrl(raw.pertaminaBarcodes[k]);
+              if (safeUrl) pertaminaBarcodes[k] = safeUrl;
+            }
+          });
+        }
+
         return {
           theme: raw.theme === 'dark' ? 'dark' : 'light',
           activeVehicleId: activeVehicleId,
           budgets: budgets,
           fuelPrices: fuelPrices,
           fuelPriceDates: fuelPriceDates,
+          pertaminaBarcodes: pertaminaBarcodes,
           vehicles: vehicles,
           expenses: expenses,
           reminders: reminders,
@@ -3030,6 +3158,8 @@
           document.getElementById('statAllCount').textContent = '0 catatan';
           document.getElementById('statKmPerL').textContent = '-';
           document.getElementById('statCostPerKm').textContent = '-';
+          var emptyBarcodeCard = document.getElementById('homeBarcodeCard');
+          if (emptyBarcodeCard) emptyBarcodeCard.classList.add('hidden');
           document.getElementById('homeRemindersList').innerHTML = '<div class="empty-state"><strong>Belum ada kendaraan</strong>Tambahkan kendaraan Anda terlebih dahulu.</div>';
           document.getElementById('homeRecentList').innerHTML = '';
           return;
@@ -3060,6 +3190,7 @@
 
         renderBudgetCard(v, monthTotal);
         renderHealthCard(v);
+        if (typeof renderHomeBarcodeCard === 'function') renderHomeBarcodeCard(v);
 
         var reminders = getVehicleReminders(v.id).filter(function(r) { return !r.done; }).slice(0, 2);
         document.getElementById('homeRemindersList').innerHTML = reminders.length
@@ -3636,6 +3767,8 @@
         state.vehicles = state.vehicles.filter(function(x) { return x.id !== id; });
         state.expenses = state.expenses.filter(function(x) { return x.vehicleId !== id; });
         state.reminders = state.reminders.filter(function(x) { return x.vehicleId !== id; });
+        if (state.pertaminaBarcodes && state.pertaminaBarcodes[id]) delete state.pertaminaBarcodes[id];
+        if (state.budgets && state.budgets[id] !== undefined) delete state.budgets[id];
         if (state.activeVehicleId === id) state.activeVehicleId = state.vehicles[0].id;
         saveState();
         renderAll();
@@ -4604,6 +4737,176 @@
         showToast('Kartu Car Wrapped PNG diunduh!');
       });
 
+      // ===== Barcode Pertamina (per kendaraan, lokal & offline di perangkat) =====
+      function getVehicleBarcode(vehicleId) {
+        if (!vehicleId || !state.pertaminaBarcodes || typeof state.pertaminaBarcodes !== 'object') return null;
+        return sanitizeImageDataUrl(state.pertaminaBarcodes[vehicleId]);
+      }
+
+      function renderHomeBarcodeCard(vehicle) {
+        var card = document.getElementById('homeBarcodeCard');
+        if (!card) return;
+        if (!vehicle) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+        var iconEl = document.getElementById('homeBarcodeIcon');
+        var thumbBtn = document.getElementById('homeBarcodeThumbBtn');
+        var thumbImg = document.getElementById('homeBarcodeThumbImg');
+        var subEl = document.getElementById('homeBarcodeSub');
+        var actionBtn = document.getElementById('homeBarcodeActionBtn');
+        var dataUrl = getVehicleBarcode(vehicle.id);
+        if (dataUrl) {
+          iconEl.classList.add('hidden');
+          thumbImg.src = dataUrl;
+          thumbBtn.classList.remove('hidden');
+          subEl.textContent = (vehicle.plate || vehicle.name || 'Mobil') + ' · Tersimpan lokal & siap scan';
+          actionBtn.textContent = 'Tampilkan';
+        } else {
+          thumbBtn.classList.add('hidden');
+          thumbImg.removeAttribute('src');
+          iconEl.classList.remove('hidden');
+          subEl.textContent = 'Simpan QR MyPertamina (gambar) untuk scan cepat';
+          actionBtn.textContent = 'Upload';
+        }
+      }
+
+      function triggerBarcodeUpload() {
+        var v = getActiveVehicle();
+        if (!v) {
+          showToast('Tambahkan mobil terlebih dahulu di tab Setelan.');
+          return;
+        }
+        var input = document.getElementById('pertaminaBarcodeInput');
+        if (input) {
+          input.value = '';
+          input.click();
+        }
+      }
+
+      function openBarcodeViewer() {
+        var v = getActiveVehicle();
+        if (!v) return;
+        var dataUrl = getVehicleBarcode(v.id);
+        if (!dataUrl) {
+          triggerBarcodeUpload();
+          return;
+        }
+        document.getElementById('barcodeViewerTitle').textContent = 'Barcode Pertamina';
+        document.getElementById('barcodeViewerSub').textContent = [v.name, v.plate].filter(Boolean).join(' · ');
+        document.getElementById('barcodeViewerImg').src = dataUrl;
+        openModal('barcodeViewerModal');
+      }
+
+      document.getElementById('homeBarcodeActionBtn').addEventListener('click', function() {
+        var v = getActiveVehicle();
+        if (!v) {
+          showToast('Tambahkan mobil terlebih dahulu di tab Setelan.');
+          return;
+        }
+        if (getVehicleBarcode(v.id)) {
+          openBarcodeViewer();
+        } else {
+          triggerBarcodeUpload();
+        }
+      });
+
+      document.getElementById('homeBarcodeThumbBtn').addEventListener('click', openBarcodeViewer);
+      document.getElementById('replaceBarcodeBtn').addEventListener('click', triggerBarcodeUpload);
+
+      document.getElementById('deleteBarcodeBtn').addEventListener('click', function() {
+        var v = getActiveVehicle();
+        if (!v || !getVehicleBarcode(v.id)) return;
+        if (!confirm('Hapus gambar Barcode Pertamina untuk ' + (v.plate || v.name) + '?')) return;
+        if (!state.pertaminaBarcodes || typeof state.pertaminaBarcodes !== 'object') state.pertaminaBarcodes = {};
+        delete state.pertaminaBarcodes[v.id];
+        saveState(true);
+        document.getElementById('barcodeViewerImg').removeAttribute('src');
+        closeModal('barcodeViewerModal');
+        renderHomeBarcodeCard(v);
+        showToast('Barcode Pertamina dihapus.');
+      });
+
+      document.getElementById('pertaminaBarcodeInput').addEventListener('change', function(ev) {
+        var file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        var v = getActiveVehicle();
+        if (!v) {
+          ev.target.value = '';
+          return;
+        }
+        var allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        if (allowedTypes.indexOf((file.type || '').toLowerCase()) === -1) {
+          showToast('Hanya file gambar JPG, PNG, atau WEBP yang diizinkan.');
+          ev.target.value = '';
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('Ukuran gambar maksimal 10 MB.');
+          ev.target.value = '';
+          return;
+        }
+        var targetVehicleId = v.id;
+        var reader = new FileReader();
+        reader.onload = function(loadEv) {
+          var img = new Image();
+          img.onload = function() {
+            var maxDim = 900;
+            var w = img.width;
+            var h = img.height;
+            if (w <= 0 || h <= 0) {
+              showToast('Gambar barcode tidak valid.');
+              return;
+            }
+            if (w > maxDim || h > maxDim) {
+              var scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            // Always paint solid white behind QR so transparent PNGs remain scannable
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            // Prefer lossless PNG when compact for razor-sharp QR edges; fall back to high-quality JPEG
+            var pngUrl = canvas.toDataURL('image/png');
+            var chosen = (pngUrl.length <= 360 * 1024) ? pngUrl : canvas.toDataURL('image/jpeg', 0.92);
+            var safeUrl = sanitizeImageDataUrl(chosen);
+            if (!safeUrl) {
+              showToast('Gagal memproses gambar barcode.');
+              return;
+            }
+            if (!state.pertaminaBarcodes || typeof state.pertaminaBarcodes !== 'object') {
+              state.pertaminaBarcodes = {};
+            }
+            state.pertaminaBarcodes[targetVehicleId] = safeUrl;
+            if (saveState(true)) {
+              var active = getActiveVehicle();
+              if (active && active.id === targetVehicleId) {
+                renderHomeBarcodeCard(active);
+                var viewerModal = document.getElementById('barcodeViewerModal');
+                if (viewerModal && !viewerModal.classList.contains('hidden')) {
+                  document.getElementById('barcodeViewerImg').src = safeUrl;
+                }
+              }
+              showToast('Barcode Pertamina tersimpan di perangkat!');
+            }
+          };
+          img.onerror = function() {
+            showToast('File gambar rusak atau tidak valid.');
+            ev.target.value = '';
+          };
+          img.src = loadEv.target.result;
+        };
+        reader.readAsDataURL(file);
+        ev.target.value = '';
+      });
+
       // Internal bridge for optional Firebase Auth & Firestore Cloud Sync module
       window.__cmApp = {
         getState: function() { return state; },
@@ -4615,10 +4918,12 @@
           var localBudgets = (state.budgets && typeof state.budgets === 'object') ? state.budgets : {};
           var localFuelPrices = (state.fuelPrices && typeof state.fuelPrices === 'object') ? state.fuelPrices : {};
           var localFuelPriceDates = (state.fuelPriceDates && typeof state.fuelPriceDates === 'object') ? state.fuelPriceDates : {};
+          var localPertaminaBarcodes = (state.pertaminaBarcodes && typeof state.pertaminaBarcodes === 'object') ? state.pertaminaBarcodes : {};
           var merged = sanitizeImportedState(nextRaw);
           merged.budgets = Object.assign({}, localBudgets, merged.budgets || {});
           merged.fuelPrices = Object.assign({}, localFuelPrices, merged.fuelPrices || {});
           merged.fuelPriceDates = Object.assign({}, localFuelPriceDates, merged.fuelPriceDates || {});
+          merged.pertaminaBarcodes = Object.assign({}, localPertaminaBarcodes, merged.pertaminaBarcodes || {});
           merged.expenses.forEach(function(e) {
             if (!e.photo && photoById[e.id]) e.photo = photoById[e.id];
           });
