@@ -175,9 +175,14 @@ jobs:
               <uses-permission
                   android:name="android.permission.WRITE_EXTERNAL_STORAGE"
                   android:maxSdkVersion="28" />
+              <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+              <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
               <uses-feature
                   android:name="android.hardware.camera"
+                  android:required="false" />
+              <uses-feature
+                  android:name="android.hardware.location.gps"
                   android:required="false" />
 
               <queries>
@@ -396,6 +401,7 @@ jobs:
           import android.print.PrintManager
           import android.provider.MediaStore
           import android.util.Base64
+          import android.webkit.GeolocationPermissions
           import android.webkit.JavascriptInterface
           import android.webkit.ValueCallback
           import android.webkit.WebChromeClient
@@ -440,8 +446,24 @@ jobs:
               private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
               private var tempCameraUri: Uri? = null
               private var tempCameraPath: String? = null
+              private var pendingGeoOrigin: String? = null
+              private var pendingGeoCallback: GeolocationPermissions.Callback? = null
               @Volatile
               private var trustedPageLoaded: Boolean = false
+
+              private val locationPermissionLauncher = registerForActivityResult(
+                  ActivityResultContracts.RequestMultiplePermissions()
+              ) { grants ->
+                  val granted = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                      grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+                  val origin = pendingGeoOrigin
+                  val callback = pendingGeoCallback
+                  pendingGeoOrigin = null
+                  pendingGeoCallback = null
+                  if (origin != null && callback != null) {
+                      callback.invoke(origin, granted, false)
+                  }
+              }
 
               private val fileChooserLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
@@ -488,6 +510,7 @@ jobs:
                       javaScriptEnabled = true
                       domStorageEnabled = true
                       databaseEnabled = false
+                      setGeolocationEnabled(true)
                       allowFileAccess = false
                       allowFileAccessFromFileURLs = false
                       allowUniversalAccessFromFileURLs = false
@@ -582,6 +605,38 @@ jobs:
                   }
 
                   webView.webChromeClient = object : WebChromeClient() {
+                      override fun onGeolocationPermissionsShowPrompt(
+                          origin: String?,
+                          callback: GeolocationPermissions.Callback?
+                      ) {
+                          if (origin == null || callback == null) return
+                          val normalized = origin.trimEnd('/')
+                          if (normalized != APP_ORIGIN) {
+                              callback.invoke(origin, false, false)
+                              return
+                          }
+                          val hasFine = ContextCompat.checkSelfPermission(
+                              this@MainActivity,
+                              Manifest.permission.ACCESS_FINE_LOCATION
+                          ) == PackageManager.PERMISSION_GRANTED
+                          val hasCoarse = ContextCompat.checkSelfPermission(
+                              this@MainActivity,
+                              Manifest.permission.ACCESS_COARSE_LOCATION
+                          ) == PackageManager.PERMISSION_GRANTED
+                          if (hasFine || hasCoarse) {
+                              callback.invoke(origin, true, false)
+                          } else {
+                              pendingGeoOrigin = origin
+                              pendingGeoCallback = callback
+                              locationPermissionLauncher.launch(
+                                  arrayOf(
+                                      Manifest.permission.ACCESS_FINE_LOCATION,
+                                      Manifest.permission.ACCESS_COARSE_LOCATION
+                                  )
+                              )
+                          }
+                      }
+
                       override fun onShowFileChooser(
                           webView: WebView?,
                           filePathCallback: ValueCallback<Array<Uri>>?,

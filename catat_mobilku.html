@@ -1169,6 +1169,99 @@
         border-radius: 22px;
       }
     }
+
+    /* Workshop search & Toll emergency additions */
+    .quick-grid-6 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .quick-btn.danger-quick .quick-icon {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .quick-btn.info-quick .quick-icon {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .gps-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .gps-box strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .safety-box {
+      background: var(--warning-soft);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .safety-box strong {
+      color: var(--warning);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .safety-box ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .toll-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 12px 0 6px;
+    }
+
+    .toll-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 7px;
+    }
+
+    .toll-item-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toll-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cloud-note {
+      background: var(--info-soft);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
@@ -1245,7 +1338,7 @@
           </div>
         </div>
 
-        <div class="quick-grid">
+        <div class="quick-grid quick-grid-6">
           <button class="quick-btn" type="button" onclick="openExpenseModal('BBM')">
             <span class="quick-icon">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v18"></path><path d="M3 10h10"></path><path d="M14 7h2a2 2 0 0 1 2 2v6a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9l-3-3"></path></svg>
@@ -1263,6 +1356,18 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
             </span>
             Pengingat
+          </button>
+          <button class="quick-btn info-quick" type="button" onclick="openWorkshopModal()">
+            <span class="quick-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            </span>
+            Bengkel
+          </button>
+          <button class="quick-btn danger-quick" type="button" onclick="openTollEmergencyModal()">
+            <span class="quick-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            </span>
+            Darurat Tol
           </button>
           <button class="quick-btn" type="button" onclick="switchTab('laporan')">
             <span class="quick-icon">
@@ -1432,8 +1537,25 @@
 
         <div class="card">
           <div class="section-head" style="margin-top:0;">
-            <h3 class="section-title">Kontak Darurat & Bengkel</h3>
+            <h3 class="section-title">Akun Google &amp; Sinkronisasi Cloud</h3>
+            <span class="badge badge-warn">Menunggu Setup</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-secondary);">
+            Penyimpanan cloud lintas perangkat akan menggunakan <strong>Firebase Auth (Google Sign-In)</strong> + <strong>Cloud Firestore</strong> setelah project Google Cloud Anda dikonfigurasi.
+          </div>
+          <div class="cloud-note">
+            Sementara itu, seluruh riwayat tetap aman tersimpan secara lokal di perangkat dan bisa dicadangkan kapan saja melalui menu <strong>Backup / Restore JSON</strong> di bawah.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head" style="margin-top:0;">
+            <h3 class="section-title">Kontak Darurat &amp; Bengkel</h3>
             <button class="btn btn-secondary btn-sm" type="button" onclick="openContactModal()">+ Kontak</button>
+          </div>
+          <div class="btn-row" style="margin-bottom:12px;">
+            <button class="btn btn-primary btn-sm" type="button" onclick="openWorkshopModal()">Cari Bengkel Terdekat</button>
+            <button class="btn btn-danger btn-sm" type="button" onclick="openTollEmergencyModal()">Darurat Jalan Tol</button>
           </div>
           <div id="contactsList"></div>
         </div>
@@ -1687,6 +1809,68 @@
     </div>
   </div>
 
+  <!-- MODAL: Pencarian Bengkel Terdekat -->
+  <div class="modal-backdrop hidden" id="workshopModal" role="dialog" aria-modal="true" aria-labelledby="workshopModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="workshopModalTitle">Cari Bengkel Terdekat</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('workshopModal')" aria-label="Tutup">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pilih Layanan</label>
+        <div class="chip-row" id="workshopCategoryChips"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="workshopKeyword">Kata Kunci Tambahan (opsional)</label>
+        <input class="field-input" type="text" id="workshopKeyword" placeholder="Contoh: Toyota, AC mobil, spooring">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="workshopArea">Kota / Area Manual (jika GPS mati)</label>
+        <input class="field-input" type="text" id="workshopArea" placeholder="Contoh: Jakarta Selatan, Rest Area KM 57">
+      </div>
+      <div class="gps-box" id="gpsStatusBox">
+        <strong id="gpsStatusTitle">Lokasi GPS belum diambil</strong>
+        <span id="gpsStatusDesc" style="color:var(--text-muted);">Tekan tombol GPS untuk mencari paling dekat dari posisi Anda, atau isi area secara manual.</span>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-secondary" type="button" id="detectGpsBtn">Ambil Lokasi GPS</button>
+        <a class="btn btn-primary" id="openMapsSearchLink" href="https://www.google.com/maps/search/?api=1&amp;query=bengkel+mobil+terdekat" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Buka Google Maps</a>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-secondary btn-sm hidden" id="shareWorkshopLocWa" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Bagikan Lokasi GPS ke WA</a>
+        <button class="btn btn-secondary btn-sm" type="button" onclick="closeModal('workshopModal')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Kontak Darurat Jalan Tol -->
+  <div class="modal-backdrop hidden" id="tollEmergencyModal" role="dialog" aria-modal="true" aria-labelledby="tollModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="tollModalTitle">Darurat Jalan Tol Indonesia</h3>
+        <button class="icon-btn" type="button" onclick="closeModal('tollEmergencyModal')" aria-label="Tutup">✕</button>
+      </div>
+      <div class="safety-box">
+        <strong>Langkah Aman Saat Mogok di Jalan Tol</strong>
+        <ol>
+          <li>Menepi ke <strong>bahu jalan kiri</strong> &amp; nyalakan lampu hazard.</li>
+          <li>Pasang <strong>segitiga pengaman</strong> 30–50 meter di belakang mobil.</li>
+          <li>Semua penumpang keluar lewat pintu kiri &amp; tunggu di <strong>belakang guardrail</strong>.</li>
+          <li>Catat <strong>nomor KM &amp; jalur (A/B)</strong> — derek resmi tol <strong>gratis</strong> hingga gerbang tol terdekat.</li>
+        </ol>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-secondary btn-sm" type="button" id="tollGetGpsBtn">Ambil GPS Posisi</button>
+        <a class="btn btn-primary btn-sm hidden" id="tollShareWaBtn" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Kirim Lokasi ke WA</a>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <input class="search-input" type="search" id="searchTollContact" placeholder="Cari ruas tol: Cipali, Merak, Jasa Marga, Sumatera...">
+      </div>
+      <div class="chip-row" id="tollRegionChips" style="margin-bottom:10px;"></div>
+      <div id="tollContactsDirectory"></div>
+    </div>
+  </div>
+
   <!-- Lightbox (used by MainActivity.kt back button handler) -->
   <div id="lightbox" class="hidden" onclick="if(event.target===this) closeLightbox()">
     <button class="lb-close" type="button" onclick="closeLightbox()">Tutup ✕</button>
@@ -1932,10 +2116,14 @@
             }
           ],
           contacts: [
-            { id: 'con_1', name: 'Polisi', phone: '110', role: 'Layanan Darurat Nasional', preset: true },
-            { id: 'con_2', name: 'Ambulans / IGD', phone: '118', role: 'Darurat Medis', preset: true },
-            { id: 'con_3', name: 'Pemadam Kebakaran', phone: '113', role: 'Darurat Kebakaran', preset: true },
-            { id: 'con_4', name: 'Jasa Marga (Tol)', phone: '14080', role: 'Derek & Info Jalan Tol 24 Jam', preset: true }
+            { id: 'con_1', name: 'Panggilan Darurat Nasional', phone: '112', role: 'Terintegrasi (bebas pulsa)', preset: true },
+            { id: 'con_2', name: 'Polisi / PJR Jalan Tol', phone: '110', role: 'Layanan Darurat 24 Jam', preset: true },
+            { id: 'con_3', name: 'Ambulans / PSC Medis', phone: '119', role: 'Darurat Medis 24 Jam', preset: true },
+            { id: 'con_4', name: 'Pemadam Kebakaran', phone: '113', role: 'Darurat Kebakaran', preset: true },
+            { id: 'con_5', name: 'Jasa Marga (Tol)', phone: '133', role: 'Call Center & Derek Tol 24 Jam', preset: true },
+            { id: 'con_6', name: 'Jasa Marga (Nomor Lama)', phone: '14080', role: 'Cadangan Ruas Jasa Marga', preset: true },
+            { id: 'con_7', name: 'Hutama Karya (Trans Sumatera)', phone: '150700', role: 'Call Center & Derek Tol Sumatera', preset: true },
+            { id: 'con_8', name: 'Pertamina (BBM Darurat)', phone: '135', role: 'Delivery BBM / Layanan Darurat', preset: true }
           ]
         };
       }
@@ -3096,6 +3284,251 @@
         applyTheme(this.checked ? 'dark' : 'light');
         saveState();
       });
+
+      // ===== Pencarian Bengkel Terdekat & Kontak Darurat Jalan Tol =====
+      var WORKSHOP_CATEGORIES = [
+        'Bengkel mobil',
+        'Bengkel resmi',
+        'Tambal ban 24 jam',
+        'Toko aki mobil',
+        'SPBU terdekat',
+        'SPKLU EV',
+        'Derek towing mobil',
+        'Cuci mobil'
+      ];
+      var activeWorkshopCategory = WORKSHOP_CATEGORIES[0];
+      var lastGpsCoords = null; // { lat, lng, accuracy }
+
+      var TOLL_REGIONS = ['Semua', 'Nasional', 'Operator Utama', 'Tol Jawa', 'Tol Sumatera', 'Bali/Kal/Sul'];
+      var activeTollRegion = 'Semua';
+
+      // Sumber: Jasa Marga (133/14080), Hutama Karya (150700), Restarea.id, Medcom & BeritaSatu (Desember 2026)
+      var TOLL_EMERGENCY_DIRECTORY = [
+        { group: 'Nasional', name: 'Panggilan Darurat Nasional', phone: '112', wa: '', desc: 'Terintegrasi bebas pulsa (Polri, Damkar, Medis)' },
+        { group: 'Nasional', name: 'Polisi / PJR Jalan Tol', phone: '110', wa: '', desc: 'Kecelakaan, keamanan & pengawalan 24 jam' },
+        { group: 'Nasional', name: 'Ambulans / PSC Medis', phone: '119', wa: '', desc: 'Tanggap darurat medis 24 jam' },
+        { group: 'Nasional', name: 'Pemadam Kebakaran', phone: '113', wa: '', desc: 'Kebakaran kendaraan & penyelamatan' },
+        { group: 'Nasional', name: 'Basarnas (SAR)', phone: '115', wa: '', desc: 'Pencarian & pertolongan darurat' },
+        { group: 'Nasional', name: 'Pertamina (BBM Darurat)', phone: '135', wa: '', desc: 'Informasi & layanan antar BBM darurat' },
+        { group: 'Operator Utama', name: 'Jasa Marga (Call Center Baru)', phone: '133', wa: '', desc: 'Derek & bantuan 24 jam seluruh ruas Jasa Marga' },
+        { group: 'Operator Utama', name: 'Jasa Marga (Nomor Lama)', phone: '14080', wa: '', desc: 'Cadangan bila 133 belum terhubung di operator Anda' },
+        { group: 'Operator Utama', name: 'Hutama Karya (Tol Trans Sumatera)', phone: '150700', wa: '62811277000', desc: 'Layanan 24 jam & derek ruas Hutama Karya' },
+        { group: 'Operator Utama', name: 'Kementerian PU / Bina Marga', phone: '158', wa: '', desc: 'Contact Center infrastruktur jalan & tol' },
+        { group: 'Operator Utama', name: 'BPJT (Pengaduan WA)', phone: '081386000653', wa: '6281386000653', desc: 'WhatsApp teks Badan Pengatur Jalan Tol' },
+        { group: 'Tol Jawa', name: 'Astra Tol Tangerang–Merak', phone: '08001777879', wa: '', desc: 'Bebas pulsa · Alternatif: 021-50813800' },
+        { group: 'Tol Jawa', name: 'Astra Tol Cikopo–Palimanan (Cipali)', phone: '02607600600', wa: '', desc: 'Derek resmi gratis hingga exit tol terdekat' },
+        { group: 'Tol Jawa', name: 'Tol Pejagan–Pemalang', phone: '02834511000', wa: '', desc: 'Call center & bantuan darurat Jawa Tengah' },
+        { group: 'Tol Jawa', name: 'Tol Pemalang–Batang', phone: '02854408888', wa: '', desc: 'Call center & patroli jalan tol' },
+        { group: 'Tol Jawa', name: 'Tol Ngawi–Kertosono (JNK)', phone: '08113373301', wa: '628113373301', desc: 'Call center ruas Ngawi–Kertosono–Kediri' },
+        { group: 'Tol Jawa', name: 'Astra Tol Jombang–Mojokerto', phone: '0321888123', wa: '', desc: 'Layanan bantuan lalu lintas & derek 24 jam' },
+        { group: 'Tol Jawa', name: 'Tol Surabaya–Mojokerto (Sumo)', phone: '0317876677', wa: '', desc: 'Call center ruas Surabaya–Mojokerto' },
+        { group: 'Tol Jawa', name: 'Tol Cibitung–Cilincing (CTP)', phone: '02189526545', wa: '', desc: 'Layanan patroli, derek & ambulans 24 jam' },
+        { group: 'Tol Sumatera', name: 'Bakauheni–Terbanggi Besar', phone: '07215618009', wa: '628117910812', desc: 'Juga dapat hubungi Hutama Karya 150700' },
+        { group: 'Tol Sumatera', name: 'Terbanggi Besar–Kayu Agung', phone: '081329000020', wa: '6281329000020', desc: 'Alternatif: 150700 / WA 0811-277-000' },
+        { group: 'Tol Sumatera', name: 'Palembang–Indralaya', phone: '07115733100', wa: '6281271279999', desc: 'Alternatif: 150700 / WA 0811-277-000' },
+        { group: 'Tol Sumatera', name: 'Pekanbaru–Dumai (Tol Permai)', phone: '082170088880', wa: '6282170088880', desc: 'Call center & derek ruas Pekanbaru–Dumai' },
+        { group: 'Tol Sumatera', name: 'Medan–Kualanamu–Tebing Tinggi', phone: '08116285555', wa: '628116285555', desc: 'Alternatif: Jasa Marga 133 / 14080' },
+        { group: 'Tol Sumatera', name: 'Medan–Binjai', phone: '06188742996', wa: '628116072266', desc: 'Alternatif: Hutama Karya 150700' },
+        { group: 'Bali/Kal/Sul', name: 'Tol Bali Mandara', phone: '133', wa: '', desc: 'Jasa Marga Call Center' },
+        { group: 'Bali/Kal/Sul', name: 'Tol Balikpapan–Samarinda', phone: '133', wa: '', desc: 'Jasa Marga Call Center' },
+        { group: 'Bali/Kal/Sul', name: 'Tol Manado–Bitung', phone: '133', wa: '', desc: 'Jasa Marga Call Center' },
+        { group: 'Bali/Kal/Sul', name: 'Tol Makassar / A.P. Pettarani', phone: '1500147', wa: '', desc: 'Call center ruas Makassar Seksi IV & MNP' }
+      ];
+
+      function isValidCoords(coords) {
+        return coords &&
+          Number.isFinite(coords.lat) && coords.lat >= -90 && coords.lat <= 90 &&
+          Number.isFinite(coords.lng) && coords.lng >= -180 && coords.lng <= 180;
+      }
+
+      function buildMapsUrl() {
+        var extra = safeText(document.getElementById('workshopKeyword').value, 60, false);
+        var area = safeText(document.getElementById('workshopArea').value, 60, false);
+        var parts = [activeWorkshopCategory];
+        if (extra) parts.push(extra);
+        var q;
+        if (area) {
+          parts.push('di ' + area);
+          q = parts.join(' ');
+          return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+        }
+        if (isValidCoords(lastGpsCoords)) {
+          q = parts.join(' ') + ' dekat ' + lastGpsCoords.lat.toFixed(6) + ',' + lastGpsCoords.lng.toFixed(6);
+          return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+        }
+        parts.push('terdekat');
+        return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(parts.join(' '));
+      }
+
+      function buildLocationWaUrl(prefixText) {
+        if (!isValidCoords(lastGpsCoords)) return '#';
+        var mapsPin = 'https://maps.google.com/?q=' + lastGpsCoords.lat.toFixed(6) + ',' + lastGpsCoords.lng.toFixed(6);
+        var v = getActiveVehicle();
+        var carInfo = v ? ('\nKendaraan: ' + v.name + ' (' + v.plate + ')') : '';
+        var msg = prefixText + carInfo + '\nLokasi GPS: ' + mapsPin +
+          (lastGpsCoords.accuracy ? ('\nAkurasi: ±' + Math.round(lastGpsCoords.accuracy) + ' m') : '');
+        return 'https://wa.me/?text=' + encodeURIComponent(msg);
+      }
+
+      function updateWorkshopLinks() {
+        var mapsLink = document.getElementById('openMapsSearchLink');
+        if (mapsLink) mapsLink.href = buildMapsUrl();
+        var waLink = document.getElementById('shareWorkshopLocWa');
+        var tollWa = document.getElementById('tollShareWaBtn');
+        if (isValidCoords(lastGpsCoords)) {
+          if (waLink) {
+            waLink.href = buildLocationWaUrl('Posisi saya saat mencari bengkel terdekat:');
+            waLink.classList.remove('hidden');
+          }
+          if (tollWa) {
+            tollWa.href = buildLocationWaUrl('DARURAT DI JALAN TOL — Mohon bantuan.');
+            tollWa.classList.remove('hidden');
+          }
+        } else {
+          if (waLink) waLink.classList.add('hidden');
+          if (tollWa) tollWa.classList.add('hidden');
+        }
+      }
+
+      function renderWorkshopChips() {
+        var wrap = document.getElementById('workshopCategoryChips');
+        if (!wrap) return;
+        wrap.innerHTML = WORKSHOP_CATEGORIES.map(function(cat) {
+          var cls = cat === activeWorkshopCategory ? 'chip active' : 'chip';
+          return '<button type="button" class="' + cls + '" data-wcat="' + esc(cat) + '">' + esc(cat) + '</button>';
+        }).join('');
+        var chips = wrap.querySelectorAll('.chip');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].addEventListener('click', function() {
+            activeWorkshopCategory = this.getAttribute('data-wcat') || WORKSHOP_CATEGORIES[0];
+            renderWorkshopChips();
+            updateWorkshopLinks();
+          });
+        }
+      }
+
+      function requestGpsLocation(onDone) {
+        var titleEl = document.getElementById('gpsStatusTitle');
+        var descEl = document.getElementById('gpsStatusDesc');
+        if (!navigator.geolocation) {
+          if (titleEl) titleEl.textContent = 'GPS tidak tersedia';
+          if (descEl) descEl.textContent = 'Perangkat/browser tidak mendukung geolocation. Isi kolom area secara manual.';
+          showToast('GPS tidak didukung pada perangkat ini.');
+          return;
+        }
+        if (titleEl) titleEl.textContent = 'Mencari koordinat GPS...';
+        if (descEl) descEl.textContent = 'Pastikan izin lokasi & GPS perangkat aktif.';
+        showToast('Mengambil lokasi GPS...');
+        navigator.geolocation.getCurrentPosition(
+          function(pos) {
+            var lat = Number(pos.coords.latitude);
+            var lng = Number(pos.coords.longitude);
+            var acc = Number(pos.coords.accuracy);
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+              showToast('Koordinat GPS tidak valid.');
+              return;
+            }
+            lastGpsCoords = { lat: lat, lng: lng, accuracy: Number.isFinite(acc) ? acc : null };
+            if (titleEl) titleEl.textContent = 'Lokasi GPS aktif';
+            if (descEl) {
+              descEl.textContent = lat.toFixed(5) + ', ' + lng.toFixed(5) +
+                (lastGpsCoords.accuracy ? (' (akurasi ±' + Math.round(lastGpsCoords.accuracy) + ' m)') : '');
+            }
+            updateWorkshopLinks();
+            showToast('Lokasi GPS berhasil diperoleh!');
+            if (typeof onDone === 'function') onDone();
+          },
+          function(err) {
+            var msg = 'Gagal mengambil lokasi GPS.';
+            if (err && err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan izin lokasi atau isi area manual.';
+            else if (err && err.code === 2) msg = 'Sinyal GPS tidak ditemukan. Coba di ruang terbuka.';
+            else if (err && err.code === 3) msg = 'Waktu pencarian GPS habis. Silakan coba lagi.';
+            if (titleEl) titleEl.textContent = 'Lokasi GPS belum aktif';
+            if (descEl) descEl.textContent = msg;
+            showToast(msg);
+          },
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+        );
+      }
+
+      window.openWorkshopModal = function() {
+        renderWorkshopChips();
+        updateWorkshopLinks();
+        openModal('workshopModal');
+      };
+
+      function renderTollRegionChips() {
+        var wrap = document.getElementById('tollRegionChips');
+        if (!wrap) return;
+        wrap.innerHTML = TOLL_REGIONS.map(function(reg) {
+          var cls = reg === activeTollRegion ? 'chip active' : 'chip';
+          return '<button type="button" class="' + cls + '" data-treg="' + esc(reg) + '">' + esc(reg) + '</button>';
+        }).join('');
+        var chips = wrap.querySelectorAll('.chip');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].addEventListener('click', function() {
+            activeTollRegion = this.getAttribute('data-treg') || 'Semua';
+            renderTollDirectory();
+          });
+        }
+      }
+
+      function renderTollDirectory() {
+        renderTollRegionChips();
+        var container = document.getElementById('tollContactsDirectory');
+        if (!container) return;
+        var q = (document.getElementById('searchTollContact').value || '').trim().toLowerCase();
+        var filtered = TOLL_EMERGENCY_DIRECTORY.filter(function(item) {
+          if (activeTollRegion !== 'Semua' && item.group !== activeTollRegion) return false;
+          if (!q) return true;
+          return [item.name, item.group, item.phone, item.desc].join(' ').toLowerCase().indexOf(q) !== -1;
+        });
+        if (!filtered.length) {
+          container.innerHTML = '<div class="empty-state"><strong>Kontak tidak ditemukan</strong>Coba kata kunci atau pilih wilayah "Semua".</div>';
+          return;
+        }
+        var grouped = {};
+        filtered.forEach(function(item) {
+          if (!grouped[item.group]) grouped[item.group] = [];
+          grouped[item.group].push(item);
+        });
+        var html = '';
+        Object.keys(grouped).forEach(function(grp) {
+          html += '<div class="toll-group-label">' + esc(grp) + '</div>';
+          grouped[grp].forEach(function(item) {
+            var dial = String(item.phone).replace(/[^0-9+*#]/g, '');
+            var wa = String(item.wa || '').replace(/[^0-9]/g, '');
+            html += '<div class="toll-item">' +
+              '<div style="min-width:0;">' +
+                '<div class="toll-item-name">' + esc(item.name) + '</div>' +
+                '<div class="toll-item-sub">' + esc(item.phone) + ' · ' + esc(item.desc) + '</div>' +
+              '</div>' +
+              '<div class="contact-links">' +
+                '<a class="call-link" href="tel:' + esc(dial) + '">Telepon</a>' +
+                (wa ? '<a class="call-link wa-link" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WA</a>' : '') +
+              '</div>' +
+            '</div>';
+          });
+        });
+        container.innerHTML = html;
+      }
+
+      window.openTollEmergencyModal = function() {
+        updateWorkshopLinks();
+        renderTollDirectory();
+        openModal('tollEmergencyModal');
+      };
+
+      document.getElementById('workshopKeyword').addEventListener('input', updateWorkshopLinks);
+      document.getElementById('workshopArea').addEventListener('input', updateWorkshopLinks);
+      document.getElementById('detectGpsBtn').addEventListener('click', function() { requestGpsLocation(); });
+      document.getElementById('tollGetGpsBtn').addEventListener('click', function() {
+        requestGpsLocation(function() {
+          var btn = document.getElementById('tollShareWaBtn');
+          if (btn) btn.classList.remove('hidden');
+        });
+      });
+      document.getElementById('searchTollContact').addEventListener('input', renderTollDirectory);
 
       // Boot
       applyTheme(state.theme || 'light');
